@@ -1,5 +1,6 @@
 // Tablero «Repartir»: qué va en papel brillante, qué en papel normal y qué no se imprime.
 import { $, $$, api, btn, esc, icon, iconBtn, notice, patch, plural, stepper, thumb } from "./ui.js";
+import { describe } from "./setup.js";
 import { s } from "./state.js";
 import { LEVELS, PAPERS, assign, count, filters, matches, move, places, split } from "./deck.js";
 import { inspector } from "./editions.js";
@@ -112,7 +113,7 @@ export function refresh() {
     const n = count(mine);
     $("small", column).textContent =
       key === "none" || !n
-        ? n ? plural(n, "carta") : PAPERS[key].sheet
+        ? n ? plural(n, "carta") : (key === "none" ? PAPERS.none.sheet : describe(key))
         : plural(n, "carta") + (plan?.error ? "" : plan ? ` · ${plural(plan.sheets.length, "hoja")}${plan.free ? ` · ${plural(plan.free, "hueco")}` : ""}` : "");
   }
   for (const [id, el] of cards) if (!known.has(id)) (el.remove(), cards.delete(id));

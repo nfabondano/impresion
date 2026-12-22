@@ -1,9 +1,14 @@
 """Lanzador de escritorio: contenido del .desktop y escritura bajo XDG_DATA_HOME."""
 
+import sys
 from pathlib import Path
+
+import pytest
 
 from proxies import desktop
 from proxies.cli import main
+
+pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="Entrada de menú: solo Linux")
 
 
 def test_entry_text():

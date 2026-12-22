@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
             raise SystemExit("El programa no respondió en un minuto")
         assert board["simulated"], "Debe ser el simulador"
         assert b"<html" in ask("").lower() and len(ask("pdfjs/pdf.min.mjs")) > 100_000
-        sheet = json.loads(ask("api/calibration", b'{"profile":"magic","duplex":false,"correction":null}'))
+        sheet = json.loads(ask("api/calibration", b'{"use":"glossy","duplex":false,"correction":null}'))
         assert ask(f"api/snapshots/{sheet['id']}/pdf").startswith(b"%PDF")
         print("Programa empaquetado correcto · versión", board["version"])
     finally:

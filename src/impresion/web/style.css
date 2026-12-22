@@ -926,7 +926,8 @@ button.listrow {
   padding-bottom: 14px;
   border-bottom: 1px solid var(--line);
 }
-#format summary small {
+#format summary small,
+.setup summary small {
   display: block;
   margin-left: 16px;
   font-weight: 400;
@@ -2078,4 +2079,11 @@ body:has(.selectbar:not([hidden])) #notice {
 }
 .welcome {
   margin-bottom: 16px;
+}
+.setup small {
+  display: block;
+}
+.backthumb {
+  width: 34px;
+  border-radius: 3px;
 }

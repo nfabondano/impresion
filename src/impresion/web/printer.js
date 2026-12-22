@@ -1,9 +1,10 @@
 // Impresora (bandejas, tinta, calibración, simulador) y Ajustes.
-import { $, api, btn, check, dialog, drawing, esc, icon, input, notice, plural, segmented, select, tick, val } from "./ui.js";
+import { $, api, btn, check, dialog, esc, icon, input, notice, plural, segmented, select, tick, val } from "./ui.js";
 import { s } from "./state.js";
 import { applyTheme, device, theme } from "./shell.js";
 import { group, inkBars, title } from "./home.js";
-import { paperNotice } from "./panel.js";
+import { loading as load, paperNotice } from "./panel.js";
+import { USES, describe, mountSetup } from "./setup.js";
 import { fields, formatFields } from "./editor.js";
 import { simple } from "./runs.js";
 
@@ -19,7 +20,7 @@ const scenarios = {
   sin_avance: "Sin avance",
 };
 export async function printerPage() {
-  const [rear, tray] = await Promise.all([api("printer/status"), api("printer/status?profile=documentos")]);
+  const [rear, tray] = await Promise.all([api("printer/status"), api("printer/status?use=documents")]);
   if (s.section !== "Impresora") return;
   device(rear);
   if (rear.setup) {
@@ -30,11 +31,12 @@ export async function printerPage() {
     ? `<div class="box stack welcome"><div><h2>${icon("check")} Impresora conectada</h2><p>No hay que repetirlo. Para comprobar que todo sale a tamaño real, carga una hoja Carta normal en la bandeja 2 e imprime la regla de prueba.</p></div><div class="actions">${btn("calibrate", "Preparar la prueba", "", "primary")}${btn("nav:Cartas", "Ir a mis cartas")}</div></div>`
     : "";
   s.connected = false;
-  const card = (info, glossy) =>
-    `<section class="box stack">${drawing(glossy)}<div><h2>${esc(info.tray.name)}</h2><p>${glossy ? "Cartas y fotos" : "Documentos y mantenimiento"}</p></div>${paperNotice(info)}</section>`;
+  const card = (info, use) =>
+    `<section class="box stack">${load(info.profile, info.tray.needs)}<div><h2>${esc(info.tray.name)}</h2><p>${use}</p></div>${paperNotice(info)}</section>`;
   $("main").innerHTML = `${title("Epson L8180", "", btn("nav:Impresora", "Comprobar otra vez", "refresh"))}${welcome}
     <div class="box between"><span class="flex"><i class="dot ${rear.ready ? "" : "off"}"></i><b>${esc(rear.simulated && rear.ready ? "Simulador activo. No sale papel." : rear.message)}</b></span><small>${s.dash.idle == null ? "" : s.dash.idle ? "Último uso hace " + plural(s.dash.idle, "día") : "Usada hoy"}</small></div>
-    ${group("Papel")}<div class="pair wideonly">${card(rear, true)}${card(tray, false)}</div>
+    ${group("Papel")}<div class="pair wideonly">${card(rear, "Cartas")}${card(tray, "Documentos")}</div>
+    ${group("Qué papel usa cada cosa")}<div class="box rows" id="uses">${Object.entries(USES).map(([use, label]) => `<div class="listrow"><span class="grow"><b>${label}</b><small>${esc(describe(use))}</small></span>${btn("setup:" + use, "Cambiar")}</div>`).join("")}</div>
     ${rear.markers.length ? group("Tinta") + `<div class="box">${inkBars(rear.markers)}</div>` : ""}
     ${group("Cuidado")}<div class="box rows"><div class="listrow"><span class="grow"><b>Hoja de mantenimiento</b><small>Una hoja a color cada semana evita que se seque la tinta.</small></span>${btn("maintenance", "Preparar")}</div>
       <div class="listrow"><span class="grow"><b>Calibrar medidas</b><small>Imprime una regla de 100 mm y corrige escala o desplazamiento.</small></span>${btn("calibrate", "Calibrar")}</div>${rear.direct ? `<div class="listrow"><span class="grow"><b>Cambiar de impresora</b><small>Buscarla otra vez si cambió de red o de dirección.</small></span>${btn("connect", "Buscar")}</div>` : ""}</div>
@@ -88,16 +90,17 @@ export function settings() {
 function calibrate() {
   dialog(
     "Calibrar medidas",
-    `${segmented("paper", "Papel", { documentos: "Carta · Bandeja 2", magic: "A4 · Posterior" }, "documentos")}${check("duplex", "Dos caras (solo Carta)")}
+    `${select("paper", "Papel", Object.fromEntries(Object.entries(USES).map(([use, label]) => [use, `${label} · ${describe(use)}`])), "plain")}${check("duplex", "Dos caras automáticas")}
     <div class="step"><b>1. Imprime la regla y mídela</b>${btn("ruler", "Preparar regla de 100 mm", "", "primary")}</div>
     <div class="step"><b>2. Escribe lo que mediste</b><p>Hasta 0,5 mm de diferencia es normal. En dos caras la corrección se aplica al dorso.</p>${input("measure", "Longitud medida (mm)", 100, "number", 'step=".1"')}<div class="pair">${input("dx", "Mover a la derecha (mm)", 0, "number", 'step=".1"')}${input("dy", "Mover hacia abajo (mm)", 0, "number", 'step=".1"')}</div>${btn("correction", "Guardar y verificar")}</div>`,
   );
   const read = () => {
-    const glossy = val("paper") === "magic";
+    const chosen = s.prefs.setups[val("paper")];
+    const single = chosen.kind === "glossy" || chosen.page === "Legal";
     const duplex = $("[name=duplex]");
-    duplex.disabled = glossy;
-    if (glossy) duplex.checked = false;
-    const current = s.prefs.calibrations.find((c) => c.key.startsWith(glossy ? "A4-" : "Letter-") && c.key.endsWith(duplex.checked ? "-doble" : "-simple"));
+    duplex.disabled = single;
+    if (single) duplex.checked = false;
+    const current = s.prefs.calibrations.find((c) => c.key.startsWith(chosen.page + "-") && c.key.endsWith(duplex.checked ? "-doble" : "-simple"));
     $("[name=measure]").value = current?.measured ?? 100;
     $("[name=dx]").value = current?.x ?? 0;
     $("[name=dy]").value = current?.y ?? 0;
@@ -105,7 +108,7 @@ function calibrate() {
   $("#modal").onchange = (e) => ["paper", "duplex"].includes(e.target.name) && read();
   read();
 }
-const ruler = async (correction) => simple(await api("calibration", { profile: val("paper"), duplex: tick("duplex"), correction }));
+const ruler = async (correction) => simple(await api("calibration", { use: val("paper"), duplex: tick("duplex"), correction }));
 export const actions = {
   connect: () => {
     dialog("Conectar la impresora", setup());
@@ -114,6 +117,14 @@ export const actions = {
   lookprinter: look,
   useprinter: (...host) => choose(host.join(":")),
   usehost: () => choose(val("printerhost")),
+  setup: (use) => {
+    dialog(USES[use], `<div id="setup"></div><div class="actions end">${btn("setupdone", "Listo", "", "primary")}</div>`);
+    mountSetup($("#modal #setup"), use, () => {});
+  },
+  setupdone: () => {
+    $("dialog").close();
+    return printerPage();
+  },
   maintenance: async () => simple(await api("maintenance", {})),
   calibrate,
   ruler: () => ruler(null),

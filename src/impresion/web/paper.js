@@ -3,8 +3,9 @@ import { $, $$, api, btn, empty, esc, icon, iconBtn, input, loading, notice, plu
 import { s } from "./state.js";
 import { address, frame } from "./shell.js";
 import { preview } from "./panel.js";
+import { mountSetup } from "./setup.js";
 
-const SIZES = { "100x150": "10 × 15 cm", "130x180": "13 × 18 cm", "150x200": "15 × 20 cm", "200x287": "Hoja completa", custom: "Otro tamaño" };
+const SIZES = { "100x150": "10 × 15 cm", "130x180": "13 × 18 cm", "150x200": "15 × 20 cm", full: "Hoja completa", custom: "Otro tamaño" };
 let jobs = [],
   today = [],
   photo = false,
@@ -28,14 +29,12 @@ export async function desk(name) {
     <section class="panel right" aria-label="Impresión"><div class="stack" id="options">${
       photo
         ? select("size", "Tamaño de la foto", SIZES, "100x150") +
-          `<div class="pair" id="customphoto" hidden>${input("w", "Ancho (mm)", 100, "number", "min=5 max=200")}${input("h", "Alto (mm)", 150, "number", "min=5 max=287")}</div>` +
+          `<div class="pair" id="customphoto" hidden>${input("w", "Ancho (mm)", 100, "number", "min=5 max=205")}${input("h", "Alto (mm)", 150, "number", "min=5 max=345")}</div>` +
           segmented("turn", "Orientación", { v: "Vertical", h: "Horizontal" }, "v") +
           segmented("mode", "Encuadre", { fit: "Foto completa", crop: "Llenar", real: "Tamaño real" }, "fit") +
           `<div class="between"><span class="label">Copias de cada una</span>${stepper("copies", 1, "Copias")}</div>`
-        : segmented("color", "Color", { false: "Gris", true: "Color" }, "false") +
-          segmented("duplex", "Caras", { false: "Una cara", true: "Dos caras" }, "false") +
-          segmented("real", "Tamaño", { false: "Ajustar a Carta", true: "Tamaño real" }, "false")
-    }</div><div id="print"></div></section></div>`;
+        : segmented("real", "Escala", { false: "Ajustar al papel", true: "Tamaño real" }, "false")
+    }</div><div id="setup"></div><div id="print"></div></section></div>`;
   $("#upload").onchange = (e) => {
     addFiles([...e.target.files]);
     e.target.value = "";
@@ -43,11 +42,12 @@ export async function desk(name) {
   $("#options").oninput = () => {
     if (photo) {
       $("#customphoto").hidden = val("size") !== "custom";
-      $("[name=turn]").closest("fieldset").hidden = ["custom", "200x287"].includes(val("size")) || val("mode") === "real";
+      $("[name=turn]").closest("fieldset").hidden = ["custom", "full"].includes(val("size")) || val("mode") === "real";
       $("[name=size]").disabled = val("mode") === "real";
     }
     schedule();
   };
+  mountSetup($("#setup"), photo ? "photos" : "documents", () => jobs.length && schedule(0));
   sortable();
   render();
 }
@@ -98,8 +98,9 @@ async function update(id) {
   if (photo) {
     for (const d of jobs) form.append("files", d.file);
     const size = val("size");
-    let [w, h] = size === "custom" ? [+val("w"), +val("h")] : size.split("x").map(Number);
-    if (val("turn") === "h" && !["custom", "200x287"].includes(size)) [w, h] = [h, w];
+    const sheet = { A4: [200, 287], Letter: [205, 269], Legal: [205, 345] }[s.prefs.setups.photos.page];
+    let [w, h] = size === "custom" ? [+val("w"), +val("h")] : size === "full" ? sheet : size.split("x").map(Number);
+    if (val("turn") === "h" && !["custom", "full"].includes(size)) [w, h] = [h, w];
     for (const [k, v] of Object.entries({ mode: val("mode"), width: w, height: h, copies: $("#options output").textContent })) form.append(k, v);
   } else {
     const order = [],
@@ -114,7 +115,7 @@ async function update(id) {
     }
     files.forEach((f) => form.append("files", f));
     form.append("order", JSON.stringify(order));
-    for (const k of ["duplex", "color", "real"]) form.append(k, val(k));
+    form.append("real", val("real"));
   }
   try {
     const result = await api(photo ? "photos" : "documents", form);

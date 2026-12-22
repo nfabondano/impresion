@@ -1,3 +1,4 @@
+import sys
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -75,6 +76,7 @@ def test_order_maintenance_first():
 # ---------------------------------------------------------------- lectura del estado de impresora
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Comando heredado: solo Linux")
 def test_paths_follow_xdg(monkeypatch, tmp_path):
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "s"))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "c"))

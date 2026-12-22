@@ -15,7 +15,7 @@ T0 = datetime(2026, 9, 29, 10, 0, tzinfo=UTC)
 
 
 def plist(name: str) -> str:
-    return (FIX / name).read_text()
+    return (FIX / name).read_text("utf-8")
 
 
 # ---------------------------------------------------------------- state

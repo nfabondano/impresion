@@ -6,7 +6,7 @@ import pytest
 from PIL import Image, ImageDraw
 from pypdf import PdfReader
 
-from impresion.domain.profiles import BOND, MAGIC, Correction
+from impresion.domain.profiles import BOND, MAGIC, PHOTO, Correction, Setup
 from impresion.images.normalize import clean
 from impresion.importers.grid import extract
 from impresion.layout.cards import plan
@@ -84,12 +84,12 @@ def test_ruler_100():
 def test_mixed_documents(tmp_path):
     db = Archive(tmp_path)
     files = [build_pdf(fmt, datetime.now()) for fmt in ["letter", "a4"] * 2]
-    s = documents(db, files)
-    assert len(s["sheets"]) == 4 and not s["profile"]["color"]
+    s = documents(db, files, Setup())
+    assert len(s["sheets"]) == 4 and s["profile"]["color"]
     assert sum("ajustada" in w for w in s["warnings"]) == 2
     assert all(float(page.mediabox.width) == pytest.approx(612) for page in PdfReader(BytesIO(db.export(s))).pages)
     assert not (tmp_path / "impresiones").exists()
-    assert len(documents(db, files, True)["sheets"]) == 2
+    assert len(documents(db, files, Setup(sides="two"))["sheets"]) == 2
     db.forget(s["id"])
     with pytest.raises(ValueError):
         db.read(s, 1)
@@ -97,7 +97,7 @@ def test_mixed_documents(tmp_path):
 
 @pytest.mark.parametrize("mode", ["fit", "crop", "real"])
 def test_photo(tmp_path, image_bytes, mode):
-    s = photos(Archive(tmp_path), [image_bytes("PNG", (600, 800))], mode, 50, 70, 4)
+    s = photos(Archive(tmp_path), [image_bytes("PNG", (600, 800))], mode, 50, 70, 4, PHOTO)
     assert len(s["sheets"]) == 1
 
 

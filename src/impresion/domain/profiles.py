@@ -1,8 +1,8 @@
 """Las opciones de CUPS son del servidor. El navegador solo elige el perfil."""
 
-from typing import Literal
+from typing import Any, Literal, Self
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class Profile(BaseModel, frozen=True):
@@ -16,6 +16,10 @@ class Profile(BaseModel, frozen=True):
     dpi: int = 720
     color: bool = True
     duplex: bool = False
+
+    @property
+    def kind(self) -> str:
+        return {"PMPHOTO": "glossy", "PMMATT": "matte"}.get(self.media.split("_")[0], "plain")
 
     @property
     def key(self) -> str:
@@ -34,13 +38,58 @@ BOND = Profile(
     dpi=360,
     color=False,
 )
-PROFILES = {
-    "magic": MAGIC,
-    "planechase": MAGIC,
-    "foto": MAGIC,
-    "documentos": BOND,
-    "mantenimiento": BOND.model_copy(update={"queue": "L8180", "color": True}),
-}
+Use = Literal["glossy", "plain", "documents", "photos"]
+SIZES = {"A4": ("A4", 210.0, 297.0), "Letter": ("Carta", 215.9, 279.4), "Legal": ("Oficio", 215.9, 355.6)}
+
+
+class Setup(BaseModel, frozen=True):
+    """Cómo se imprime cada cosa. Lo elige la persona y se recuerda. Las reglas son las que admite la L8180."""
+
+    page: Literal["A4", "Letter", "Legal"] = "Letter"
+    kind: Literal["plain", "glossy", "matte"] = "plain"
+    slot: Literal["RearPaperFeed", "Cassette2"] = "Cassette2"
+    color: bool = True
+    quality: Literal["normal", "high"] = "normal"
+    sides: Literal["one", "two"] = "one"
+
+    @model_validator(mode="after")
+    def allowed(self) -> Self:
+        if self.page == "Legal" and self.slot == "Cassette2":
+            raise ValueError("El papel Oficio solo entra por el alimentador posterior.")
+        if self.kind == "glossy" and not self.color:
+            raise ValueError("La impresora no admite gris en papel brillante.")
+        return self
+
+    @property
+    def automatic(self) -> bool:
+        """Si la impresora voltea la hoja sola. En los demás casos se hace a mano, en dos pasadas."""
+        return self.sides == "two" and self.kind != "glossy" and self.page != "Legal"
+
+    @property
+    def manual(self) -> bool:
+        return self.sides == "two" and not self.automatic
+
+    def profile(self) -> Profile:
+        name, width, height = SIZES[self.page]
+        base = BOND if self.kind == "plain" else MAGIC
+        media = {"plain": "PLAIN", "glossy": "PMPHOTO", "matte": "PMMATT"}[self.kind] + "_" + self.quality.upper()
+        kind = {"plain": "Papel normal", "glossy": "Fotográfico brillante", "matte": "Fotográfico mate"}[self.kind]
+        return base.model_copy(
+            update=dict(
+                label=f"{name} · {kind}",
+                slot=self.slot,
+                page=self.page,
+                media=media,
+                width=width,
+                height=height,
+                color=self.color,
+                duplex=self.automatic,
+            )
+        )
+
+
+PHOTO = Setup(page="A4", kind="glossy", slot="RearPaperFeed", quality="high")
+SETUPS: dict[Use, Setup] = {"glossy": PHOTO, "plain": Setup(), "documents": Setup(), "photos": PHOTO}
 
 
 class Correction(BaseModel, allow_inf_nan=False):
@@ -57,6 +106,12 @@ class Correction(BaseModel, allow_inf_nan=False):
             w * k,
             h * k,
         )
+
+    def place(self, profile: Profile, slot: dict[str, Any]) -> dict[str, Any]:
+        x, y, w, h = self.transform(profile, slot["x"], slot["y"], slot["w"], slot["h"])
+        if min(x, y, profile.width - x - w, profile.height - y - h) < 3.25:
+            raise ValueError("La calibración deja tinta fuera del margen. Reduce el desplazamiento.")
+        return slot | dict(x=x, y=y, w=w, h=h)
 
 
 class Favorite(BaseModel, allow_inf_nan=False):

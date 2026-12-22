@@ -4,8 +4,10 @@ import os
 import re
 import subprocess
 from dataclasses import asdict
+from time import time
 from typing import Any
 
+from impresion.domain.profiles import SIZES as PAGES
 from impresion.domain.profiles import Profile
 from impresora import ipp
 from impresora.config import load_config
@@ -41,6 +43,9 @@ def jobs(uri: str, which: str) -> list[Record]:
     query = ipp._GET_COMPLETED.replace("which-jobs completed", "which-jobs " + which).replace(
         "job-id,job-state,time-at-completed", "job-id,job-name,job-state,job-media-sheets-completed,time-at-completed"
     )
+    # Sin el nombre de quien pregunta, CUPS oculta el título de los trabajos.
+    who = "  ATTR name requesting-user-name $user\n"
+    query = query.replace("  ATTR keyword which-jobs", who + "  ATTR keyword which-jobs")
     return [j for j in ipp.run_ipptool(uri, query) if "job-id" in j]
 
 
@@ -50,6 +55,7 @@ SOURCES = {
 }
 SIZES = {(21000, 29700): "A4", (21590, 27940): "Carta", (10160, 15240): "10 × 15 cm", (21590, 35560): "Oficio"}
 KINDS = {"stationery": "papel normal", "plain": "papel normal"}
+NEEDS = {"plain": "papel normal", "glossy": "fotográfico brillante", "matte": "fotográfico mate"}
 
 
 def entries(slot: str, media: Any) -> list[tuple[Any, Any, str]]:
@@ -64,17 +70,24 @@ def entries(slot: str, media: Any) -> list[tuple[Any, Any, str]]:
     return found
 
 
+def photo_name(kind: str) -> str:
+    if "gloss" in kind:
+        return NEEDS["glossy"]
+    return NEEDS["matte"] if "matte" in kind else kind or "sin tipo"
+
+
 def paper_name(width: Any, height: Any, kind: str) -> str:
     size = SIZES.get((width, height)) or (
         f"{width / 100:g} × {height / 100:g} mm" if width and height else "Otro tamaño"
     )
-    return f"{size} · {KINDS.get(kind) or ('fotográfico brillante' if 'glossy' in kind else kind or 'sin tipo')}"
+    return f"{size} · {KINDS.get(kind) or photo_name(kind)}"
 
 
 def paper_match(profile: Profile, media: Any) -> bool:
     size = (round(profile.width * 100), round(profile.height * 100))
     return any(
-        (w, h) == size and ("glossy" in kind if profile.page == "A4" else kind in KINDS)
+        (w, h) == size
+        and (kind in KINDS if profile.kind == "plain" else ("gloss" if profile.kind == "glossy" else "matte") in kind)
         for w, h, kind in entries(profile.slot, media)
     )
 
@@ -84,7 +97,7 @@ def tray(profile: Profile, media: Any) -> Record:
     seen = entries(profile.slot, media)
     return dict(
         name=SOURCES[profile.slot][0],
-        needs="A4 · fotográfico brillante" if profile.page == "A4" else "Carta · papel normal",
+        needs=f"{PAGES[profile.page][0]} · {NEEDS[profile.kind]}",
         panel=paper_name(*seen[0]) if seen else None,
         match=paper_match(profile, media),
     )
@@ -175,29 +188,37 @@ class Cups:
 
     def poll(self, profile: Profile, attempt: Record) -> tuple[str, list[int], int]:
         uri = "ipp://localhost/printers/" + profile.queue.split("/")[0]
-        title = attempt["title"]
-
-        def matches(target: str, which: str) -> list[Record]:
-            return [j for j in jobs(target, which) if j.get("job-name") == title]
-
-        active = matches(uri, "not-completed")
-        completed = matches(uri, "completed")
+        title, number = attempt["title"], attempt.get("cups")
+        local = [j for which in ("not-completed", "completed") for j in jobs(uri, which)]
+        job = next((j for j in local if j["job-id"] == number or j.get("job-name") == title), {})
         device = self.uri(profile)
-        printing = matches(device, "not-completed")
-        done = matches(device, "completed")
+        printing = [j for j in jobs(device, "not-completed") if j.get("job-name") == title]
+        done = [j for j in jobs(device, "completed") if j.get("job-name") == title]
         observed = [j["job-id"] for j in done + printing]
-        job = next(iter(active + completed), {})
-        state = "Revisar"
-        if active or printing:
+        state = verdict(job.get("job-state"), printing, done, attempt)
+        if state == "Imprimiendo":
             reasons = ipp.printer_status(device).reasons
-            state = (
-                "Esperando papel" if any("media-empty" in r or "media-needed" in r for r in reasons) else "Imprimiendo"
-            )
-        elif job.get("job-state") == 9:
-            state = "Terminada" if done and done[0].get("job-state") == 9 else "Revisar"
-        elif job.get("job-state") in (7, 8):
-            state = "Cancelada"
+            if any("media-empty" in r or "media-needed" in r for r in reasons):
+                state = "Esperando papel"
         return state, observed, job.get("job-media-sheets-completed", 0)
+
+
+GRACE = 90  # segundos que un trabajo aceptado puede tardar en aparecer en la impresora
+
+
+def verdict(sent: int | None, printing: list[Record], done: list[Record], attempt: Record) -> str:
+    """Estado de una hoja según el equipo (`sent`) y la impresora. Solo una duda real pide mirar el papel."""
+    if printing or sent in (3, 4, 5, 6):
+        return "Imprimiendo"
+    last = done[0].get("job-state") if done else None
+    if sent in (7, 8) or last in (7, 8):
+        return "Cancelada"
+    if last == 9:
+        return "Terminada"
+    if sent == 9 and attempt.get("epson"):
+        return "Terminada"  # se vio en la impresora y ya salió de su historial: la L8180 solo recuerda dos trabajos
+    # El equipo entregó la hoja y la impresora aún no la muestra.
+    return "Imprimiendo" if time() - attempt.get("started", 0) < GRACE else "Revisar"
 
 
 class Simulator:

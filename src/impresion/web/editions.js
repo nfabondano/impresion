@@ -1,5 +1,6 @@
 // Panel lateral del tablero: resumen, detalle de una carta con todas sus ediciones, o acciones para varias.
 import { $, api, btn, dialog, empty, esc, icon, iconBtn, loading, notice, patch, plural, select, stepper, thumb, tick } from "./ui.js";
+import { describe } from "./setup.js";
 import { s } from "./state.js";
 import { LEVELS, PAPERS, UNNAMED, count } from "./deck.js";
 import { commit, persist, pick, selected } from "./board.js";
@@ -49,7 +50,7 @@ function summary() {
     const mine = items.filter((i) => i.paper === key),
       plan = s.layout?.papers[key];
     if (!mine.length) return "";
-    return `<div class="step"><div class="flex"><span class="papertag ${key}">${icon(PAPERS[key].icon)}</span><div class="grow"><b>${PAPERS[key].name}</b><small>${PAPERS[key].sheet}</small></div></div>
+    return `<div class="step"><div class="flex"><span class="papertag ${key}">${icon(PAPERS[key].icon)}</span><div class="grow"><b>${PAPERS[key].name}</b><small>${(key === "none" ? PAPERS.none.sheet : describe(key))}</small></div></div>
       <p>${plural(count(mine), "carta")}${plan && !plan.error ? ` en ${plural(plan.sheets.length, "hoja")}${plan.free ? `. ${plural(plan.free, "hueco")} por aprovechar` : ", sin huecos"}` : ""}.</p>
       ${plan?.error ? `<p class="bad">${esc(plan.error)}</p>` : ""}${btn("tab:" + key, "Ver hojas e imprimir", "arrow", "primary wide")}</div>`;
   };

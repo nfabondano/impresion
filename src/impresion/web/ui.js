@@ -137,12 +137,12 @@ export async function api(path, body, method) {
   if (!res.ok) throw Error(result.error?.message || "No se pudo completar la operación.");
   return result;
 }
-export function drawing(posterior) {
+export function drawing(posterior, label = posterior ? "A4 · BRILLO ARRIBA" : "2  ·  CARTA") {
   return `<svg viewBox="0 0 220 136" class="diagram" aria-label="${posterior ? "Entrada posterior" : "Bandeja inferior"}">
  <path fill="${posterior ? "var(--soft)" : "var(--bg)"}" d="M66 5h88v55H66Z"/>
  <rect x="23" y="52" width="174" height="76" rx="9" fill="var(--bg)"/><path d="M23 73h174M44 83h131v14H44z"/>
  <rect x="44" y="103" width="131" height="16" fill="${posterior ? "none" : "var(--soft)"}"/>
  <path d="M35 62h9m5 0h2" stroke-width="3" stroke="var(--accent)"/>
  <path d="${posterior ? "M110 15v28m-7-8 7 8 7-8" : "M210 110h-29m8-7-8 7 8 7"}" stroke="var(--accent)" stroke-width="3"/>
- <text x="110" y="${posterior ? 67 : 115}" text-anchor="middle" font-size="11" stroke="none" fill="var(--accent)">${posterior ? "A4 · BRILLO ARRIBA" : "2  ·  CARTA"}</text></svg>`;
+ <text x="110" y="${posterior ? 67 : 115}" text-anchor="middle" font-size="11" stroke="none" fill="var(--accent)">${esc(label)}</text></svg>`;
 }

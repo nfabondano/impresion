@@ -3,7 +3,7 @@ import { $, api, ask, btn, dialog, esc, icon, iconBtn, notice, patch, plural, se
 import { s } from "./state.js";
 import { address, device, frame, refresh } from "./shell.js";
 import { mini } from "./preview.js";
-import { costs, preview } from "./panel.js";
+import { costs, preview, turning } from "./panel.js";
 import { pill } from "./home.js";
 
 const DOUBT = ["Revisar", "Cancelada", "Incompleta", "Sin comunicación", "Sin avance"];
@@ -28,22 +28,24 @@ export async function open(id) {
   address("tirada/" + id);
   $("main").innerHTML = '<div id="runhead"></div><div id="runmain"></div><div id="runsheets"></div>';
   render(run);
-  api("printer/status?profile=" + (run.profile.page === "A4" ? "magic" : "documentos"))
+  api("printer/status?snapshot=" + run.snapshot)
     .then(device)
     .catch(() => {});
 }
 function render(run) {
   s.run = run;
-  const glossy = run.profile.page === "A4";
+  const photo = !run.profile.media.startsWith("PLAIN");
   const next = run.sheets.find((x) => x.state !== "Terminada");
   const completed = run.sheets.filter((x) => x.state === "Terminada").length;
   const left = run.sheets.length - completed;
   const done = DONE.includes(run.state);
   const doubt = DOUBT.includes(next?.state);
-  const place = glossy ? "el alimentador posterior" : "la bandeja 2";
-  const minutes = Math.ceil(((glossy ? 265 : 25) * left) / 60);
+  const place = run.profile.slot === "RearPaperFeed" ? "el alimentador posterior" : "la bandeja 2";
+  const behind = done && run.state !== "Cerrada" && !left ? snapshot?.other : null;
+  const minutes = Math.ceil(((photo ? 265 : 25) * left) / 60);
   let headline, detail;
-  if (run.state === "Terminada") [headline, detail] = ["¿Salió todo bien?", "Mira las hojas. Si alguna salió mal, márcala abajo antes de confirmar."];
+  if (behind) [headline, detail] = ["Ahora los dorsos", turning];
+  else if (run.state === "Terminada") [headline, detail] = ["¿Salió todo bien?", "Mira las hojas. Si alguna salió mal, márcala abajo antes de confirmar."];
   else if (run.state === "Confirmada") [headline, detail] = ["Impresión terminada", plural(run.sheets.length, "hoja confirmada", "hojas confirmadas") + "."];
   else if (run.state === "Cerrada") [headline, detail] = ["Tirada cerrada", `Salieron ${completed} de ${run.sheets.length} hojas.`];
   else if (doubt) [headline, detail] = [`La hoja ${next.n} necesita tu decisión`, "Mira la impresora y la hoja física. El estudio no repite nada sin que lo decidas."];
@@ -55,7 +57,9 @@ function render(run) {
     $("#runhead"),
     `<div class="between pagehead"><div><h1>${esc(run.title)}</h1><p>${run.simulated ? "Simulación · " : ""}${esc(run.profile.label)}${run.profile.duplex ? " · Dos caras" : ""}</p></div><div class="actions">${btn("cost:" + run.id, "Costos", "money")}${done && run.title !== "Documentos" ? btn("reprint", "Repetir", "refresh") : ""}</div></div>`,
   );
-  const controls = done
+  const controls = behind
+    ? btn("behind:" + behind, "Preparar los dorsos", "arrow", "primary") + (run.state === "Terminada" ? btn("confirm", "Solo quería los frentes") : "")
+    : done
     ? run.state === "Terminada"
       ? btn("confirm", "Sí, salió bien", "check", "primary")
       : ""
@@ -73,7 +77,7 @@ function render(run) {
         return `<article class="sheetcard ${tone}">${sheet?.slots.length ? mini(sheet, run.profile) : `<span class="minisheet plain" style="aspect-ratio:${run.profile.width}/${run.profile.height}">${icon("Documentos")}</span>`}
           <div><b>Hoja ${x.n}</b><small>${esc(x.state === "Preparada" ? "En espera" : x.state)}</small></div>
           ${x.state === "Terminada" && run.state === "Terminada" ? btn("incomplete:" + x.n, "Salió mal", "", "small") : ""}
-          ${done && run.state !== "Cerrada" && glossy && !run.target && sheet?.slots.some((t) => !t.sha) ? btn("replace:" + x.n, "Reponer carta", "", "small") : ""}
+          ${done && run.state !== "Cerrada" && photo && !run.target && !run.profile.duplex && !snapshot?.side && sheet?.slots.some((t) => !t.sha) ? btn("replace:" + x.n, "Reponer carta", "", "small") : ""}
           ${x.attempts.length ? `<details data-key="h${x.n}"><summary>Detalles</summary>${x.attempts.map((a) => `<p>Intento ${a.index}<br>CUPS ${a.cups ?? "pendiente"}<br>Epson ${esc(a.epson.join(", ")) || "pendiente"}</p>`).join("")}</details>` : ""}</article>`;
       })
       .join("")}</div>`,
@@ -98,6 +102,11 @@ async function change(route, body = {}) {
 }
 export const actions = {
   run: open,
+  behind: async (id) => simple(await api("snapshots/" + id)),
+  otherpaper: async () => {
+    await api("printer/paper", null, "DELETE");
+    document.dispatchEvent(new CustomEvent("recheck"));
+  },
   reprint: async () => simple(await api("snapshots/" + s.run.snapshot), s.run),
   cost: async (id) => dialog("Costos", await costs(id)),
   pause: () => change("pause"),

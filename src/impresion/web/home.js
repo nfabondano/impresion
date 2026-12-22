@@ -49,20 +49,20 @@ export async function home() {
     <section class="box bringbox"><div class="grow stack"><div><h2>Trae un mazo</h2><p>Pega el enlace o la lista. O suelta aquí un Word, un CSV, imágenes o cualquier archivo de mazo.</p></div>
       <textarea id="deck" rows="2" aria-label="Enlace o lista del mazo" placeholder="https://archidekt.com/decks/…  ·  1 Sol Ring (cmm) 410"></textarea>
       <div class="between"><small>Archidekt, Moxfield, MTGTop8, EDHREC, CubeCobra, AetherHub, Deckstats…</small><div class="actions">${btn("homefiles", "Elegir archivos", "folder")}${btn("homebring", "Traer mazo", "arrow", "primary")}</div></div></div></section>
-    <div class="tiles">${tile("Cartas", "Cartas", "Magic, Planechase y otros juegos")}${tile("Documentos", "Documentos", dash.today ? plural(dash.today, "PDF de hoy", "PDF de hoy") + " en Descargas" : "PDF en papel Carta")}${tile("Fotos", "Fotos", "Papel brillante, tamaño a elegir")}</div>
+    <div class="tiles">${tile("Cartas", "Cartas", "Magic, Planechase y otros juegos")}${tile("Documentos", "Documentos", dash.today ? plural(dash.today, "PDF de hoy", "PDF de hoy") + " en Descargas" : "PDF a color o en gris, una o dos caras")}${tile("Fotos", "Fotos", "Papel brillante, tamaño a elegir")}</div>
     ${dash.idle >= 7 ? `<div class="warning between"><span>Han pasado ${dash.idle} días sin imprimir. Una hoja de mantenimiento evita que se seque la tinta.</span>${btn("maintenance", "Preparar hoja", "", "small")}</div>` : ""}
     <div class="homesplit"><section>${group("Tus proyectos", btn("nav:Cartas", "Ver todos", "", "link"))}${projects(dash.projects.slice(0, 4))}
       ${dash.runs.length ? group("Últimas impresiones", btn("nav:Historial", "Ver todas", "", "link")) + history(dash.runs.slice(0, 3)) : ""}</section>
     <section>${group("Impresora", btn("nav:Impresora", "Detalles", "", "link"))}<div class="box stack" id="homeprinter">${loading("Consultando la impresora…")}</div></section></div>`;
   // La consulta a la Epson puede tardar. No retrasa el resto de la página.
-  Promise.all([api("printer/status"), api("printer/status?profile=documentos")])
+  Promise.all([api("printer/status"), api("printer/status?use=documents")])
     .then(([rear, tray]) => {
       device(rear);
       const box = $("#homeprinter");
       if (box && rear.setup)
         box.innerHTML = `<div><b>Conecta tu impresora</b><p>Se busca sola en tu WiFi. Tarda un minuto y no imprime nada.</p></div>${btn("nav:Impresora", "Conectar la impresora", "Impresora", "primary")}<small>Puedes preparar tus cartas antes de conectarla.</small>`;
       else if (box)
-        box.innerHTML = `<div class="flex"><i class="dot ${rear.ready ? "" : "off"}"></i><b>${esc(rear.simulated ? "Simulador" : rear.message)}</b></div>${trayRow(rear, "cartas y fotos")}${trayRow(tray, "documentos")}${rear.markers.length ? inkBars(rear.markers) : ""}`;
+        box.innerHTML = `<div class="flex"><i class="dot ${rear.ready ? "" : "off"}"></i><b>${esc(rear.simulated ? "Simulador" : rear.message)}</b></div>${trayRow(rear, "cartas")}${tray.tray.name === rear.tray.name && tray.tray.needs === rear.tray.needs ? "" : trayRow(tray, "documentos")}${rear.markers.length ? inkBars(rear.markers) : ""}`;
     })
     .catch((e) => {
       if ($("#homeprinter")) $("#homeprinter").innerHTML = `<div class="warning">${esc(e.message)}</div>`;

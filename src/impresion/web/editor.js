@@ -1,4 +1,5 @@
 // Proyecto de cartas: lista, hojas y formato. Cada cambio se guarda y se puede deshacer.
+import { mountSetup } from "./setup.js";
 import {
   $, $$, api, btn, check, dialog, empty, esc, icon, iconBtn, input, loading, notice, plural, select, stepper, thumb, tick, val,
 } from "./ui.js";
@@ -65,13 +66,14 @@ export async function editor() {
   $("#view").innerHTML = `<div class="editorgrid"><section class="panel left" aria-label="Cartas"><h2>${plural(count(mine), "carta")}</h2>
       <div class="flex"><input id="filter" type="search" placeholder="Buscar en el proyecto" aria-label="Buscar en el proyecto" value="${esc(filter)}">${iconBtn("view", grid ? "Ver como lista" : "Ver como cuadrícula", grid ? "list" : "grid")}</div>${itemList()}</section>
     <section class="stage" aria-label="Hojas">${loading("Preparando las hojas…")}</section>
-    <section class="panel right" aria-label="Impresión"><details id="format" ${opened ? "open" : ""}><summary><b>Formato</b><small>${esc((formats[f.default_card] || f.default_card).split(" · ")[0])} · separación ${plain ? f.plain_gap_mm : f.gap_mm} mm</small></summary>
+    <section class="panel right" aria-label="Impresión"><div id="setup"></div><details id="format" ${opened ? "open" : ""}><summary><b>Formato</b><small>${esc((formats[f.default_card] || f.default_card).split(" · ")[0])} · separación ${plain ? f.plain_gap_mm : f.gap_mm} mm</small></summary>
       <div class="stack">${formatFields({ card: f.default_card, gap: f.gap_mm, bleed: f.bleed_mm, backs: f.back_mode })}${input("plaingap", "Separación en papel normal (mm)", f.plain_gap_mm, "number", 'step=".5" min="0" max="20"')}${check("numbers", "Numerar cartas y cortes fuera de la carta", f.numbers)}${check("marks", "Marcas de corte", f.cut_lines !== "none")}${check("mix", "Combinar tamaños en una hoja", f.fill_mixed)}${btn("apply", "Aplicar", "", "wide")}</div></details>
       <div id="print"></div></section></div>`;
   const apply = () => {
     const q = $("#filter").value.toLowerCase();
     $$(".item").forEach((el) => (el.hidden = !el.dataset.name.includes(q)));
   };
+  mountSetup($("#setup"), s.tab, editor);
   $("#filter").oninput = apply;
   apply();
   $(".items").scrollTop = scroll;
@@ -142,7 +144,7 @@ async function edit(id) {
     item.name,
     `<div class="cardedit"><div class="faces"><img alt="Frente" src="${thumb(item.front.sha256)}">${item.back ? `<img alt="Dorso" src="${thumb(item.back.sha256)}">` : ""}</div>
       <div class="stack">${input("itemname", "Nombre", item.name, "text")}${input("qty", "Cantidad", item.qty, "number", "min=1 max=99")}${sizes(item.card)}</div></div>
-    <div class="actions">${btn("art", "Cambiar arte", "search")}${btn("frontfile", "Usar otra imagen", "Fotos")}${btn("backfile", item.back ? "Cambiar dorso" : "Añadir dorso", "copy")}${item.back ? btn("plain", "Dorso en Carta") + btn("unlink", "Quitar dorso") : ""}</div>
+    <div class="actions">${btn("art", "Cambiar arte", "search")}${btn("frontfile", "Usar otra imagen", "Fotos")}${btn("backfile", item.back ? "Cambiar dorso" : "Añadir dorso", "copy")}${item.back ? btn("plain", "Dorso en papel normal") + btn("unlink", "Quitar dorso") : ""}</div>
     <div class="actions">${btn("move:-1", "Mover antes", "prev")}${btn("move:1", "Mover después", "next")}</div>
     <div class="between">${btn("remove", "Quitar carta", "trash", "danger")}${btn("update", "Guardar", "", "primary")}</div>`,
   );
@@ -199,6 +201,14 @@ function pick_file(action) {
 }
 export async function upload(files, action = "files") {
   if (!files.length) return;
+  if (action === "commonback") {
+    const form = new FormData();
+    form.append("file", files[0]);
+    const result = await api(path() + "/backs", form);
+    stash();
+    s.project = result;
+    return editor();
+  }
   if (!["frontfile", "backfile"].includes(action)) return bringing.bring({ files });
   const data = new FormData();
   for (const f of files) data.append("files", f, f.webkitRelativePath || f.name);
@@ -321,6 +331,13 @@ export const actions = {
   },
   search,
   choose: (id) => mutation(s.editing ? "/items/" + s.editing + "/art" : "/add", { scryfall_id: id }),
+  commonback: () => pick_file("commonback"),
+  nocommonback: async () => {
+    const result = await api(path() + "/backs", {});
+    stash();
+    s.project = result;
+    return editor();
+  },
   frontfile: () => pick_file("frontfile"),
   backfile: () => pick_file("backfile"),
   files: () => pick_file("files"),

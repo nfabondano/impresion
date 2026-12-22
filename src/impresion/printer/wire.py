@@ -15,6 +15,7 @@ INTEGER, BOOLEAN, ENUM, BEGIN, FINISH = 0x21, 0x22, 0x23, 0x34, 0x37
 NAME, KEYWORD, URI, CHARSET, LANGUAGE, MIME, MEMBER = 0x42, 0x44, 0x45, 0x47, 0x48, 0x49, 0x4A
 Attribute = tuple[int, str, Any]  # etiqueta, nombre, valor o lista de valores
 DPI = 360
+PAGES = {"A4": "iso_a4_210x297mm", "Letter": "na_letter_8.5x11in", "Legal": "na_legal_8.5x14in"}
 
 
 def _value(tag: int, value: Any) -> bytes:
@@ -203,6 +204,6 @@ def raster(sheets: list[Image.Image], profile: Profile, media: str, turn: bool =
         number(420, depth)
         number(452, len(sheets), -1 if back else 1, -1 if back else 1)
         number(452 + 7 * 4, 0xFFFFFF, 5 if media != "stationery" else 4)
-        text(1732, "iso_a4_210x297mm" if profile.page == "A4" else "na_letter_8.5x11in")
+        text(1732, PAGES[profile.page])
         out += head + _lines(im)
     return bytes(out)

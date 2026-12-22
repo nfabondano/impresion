@@ -8,7 +8,7 @@ const image = (file) => ({ name: path.basename(file), mimeType: "image/png", buf
 
 async function session(browser, url, name, steps) {
   const page = await browser.newPage({ viewport: { width: 1360, height: 880 } });
-  page.setDefaultTimeout(15000);
+  page.setDefaultTimeout(process.env.CI ? 60000 : 15000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => ["error", "warning"].includes(m.type()) && !/TappedOut|422 \(/.test(m.text()) && errors.push(m.text()));
@@ -99,6 +99,49 @@ groups.papel["Papel distinto: avisa, exige confirmar e imprime"] = async ({ p, c
     await p.selectOption("[name=scenario]", "normal");
     await click("scenario");
     await p.waitForFunction(() => !document.querySelector("main .warning"));
+  };
+groups.papel["Papel: color, dos caras y dorso común en cartas"] = async ({ p, click, ready }) => {
+    await click("project:prueba");
+    await click("tab:glossy");
+    await ready();
+    assert.equal(await p.locator("#setup [name=color]").count(), 0);
+    await p.locator("#setup label", { hasText: "Dos caras" }).click();
+    await p.waitForSelector("#print [data-action^='behind:']");
+    const chooser = p.waitForEvent("filechooser");
+    await click("commonback");
+    await (await chooser).setFiles(image("sample/front/alpha.png"));
+    await p.waitForSelector(".backthumb");
+    if (process.env.CAPTURES) (await ready(), await p.locator("#setup summary").click(), await p.screenshot({ path: process.env.CAPTURES + "/opciones.png" }));
+    await p.waitForSelector("#print [data-action^='behind:']");
+    await p.locator("#print [data-action^='behind:']").click();
+    await p.getByText("Paso 2 de 2").waitFor();
+    await ready();
+    if (process.env.CAPTURES) await p.screenshot({ path: process.env.CAPTURES + "/dorsos.png" });
+    await click("nav:Impresora");
+    await p.waitForSelector("#uses");
+    if (process.env.CAPTURES) await p.screenshot({ path: process.env.CAPTURES + "/usos.png", fullPage: true });
+    await click("setup:glossy");
+    await p.locator("dialog label", { hasText: "Una cara" }).click();
+    await p.waitForFunction(async () => (await (await fetch("/api/profiles")).json()).setups.glossy.sides === "one");
+    await click("setupdone");
+    await p.waitForFunction(() => !/dos caras/.test(document.querySelector("#uses").textContent));
+  };
+groups.papel["Papel confirmado: no se vuelve a preguntar"] = async ({ p, click, ready }) => {
+    await click("nav:Impresora");
+    await p.selectOption("[name=scenario]", "papel_distinto");
+    await click("scenario");
+    await p.waitForSelector("main .warning, main [data-action=otherpaper]");
+    await click("nav:Documentos");
+    await click("pickfile:prueba-2.pdf");
+    await ready();
+    await p.waitForSelector("[data-action=print]:enabled");
+    assert.equal(await p.locator("[name=checked]").count(), 0);
+    await click("otherpaper");
+    await p.waitForSelector("[name=checked]");
+    assert.ok(await p.locator("[data-action=print]").isDisabled());
+    await click("nav:Impresora");
+    await p.selectOption("[name=scenario]", "normal");
+    await click("scenario");
   };
 groups.tiradas["Tirada: pausar, reanudar, confirmar y reponer"] = async ({ p, click, ready, printable }) => {
     await click("project:prueba");

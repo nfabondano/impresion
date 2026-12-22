@@ -43,7 +43,7 @@ Conectar no imprime nada. [Guía completa y solución de problemas](docs/conecta
 
 TappedOut, Scryfall y MTGDecks no permiten leer sus mazos desde otras aplicaciones: exporta la lista y pégala.
 
-También prepara **documentos** (color, dos caras, varios PDF en orden) y **fotos** (tamaño exacto, encuadre y copias).
+Eliges **color o gris, una o dos caras, tamaño, tipo de papel y bandeja** para cada cosa, y la aplicación lo recuerda. También prepara **documentos** (varios PDF en orden) y **fotos** (tamaño exacto, encuadre y copias).
 
 ## Desde el código
 

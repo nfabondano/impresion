@@ -16,7 +16,7 @@ from urllib3.exceptions import InsecureRequestWarning
 
 from impresion.domain.profiles import Profile
 from impresion.printer import wire
-from impresion.printer.device import Record, blocker, tray
+from impresion.printer.device import Record, blocker, tray, verdict
 from impresion.storage.archive import Archive
 from impresora.ipp import printer_status_from
 
@@ -153,7 +153,7 @@ def ticket(profile: Profile, kind: str) -> list[wire.Attribute]:
     return [
         (wire.INTEGER, "copies", 1),
         (wire.BEGIN, "media-col", [media]),
-        (wire.ENUM, "print-quality", 5 if profile.page == "A4" else 4),
+        (wire.ENUM, "print-quality", 5 if profile.media.endswith("HIGH") else 4),
         (wire.KEYWORD, "print-color-mode", "color" if profile.color else "monochrome"),
         (wire.KEYWORD, "print-scaling", "none"),
         (wire.KEYWORD, "sides", "two-sided-long-edge" if profile.duplex else "one-sided"),
@@ -183,7 +183,7 @@ class Direct:
         return found
 
     def media_type(self, profile: Profile) -> str:
-        return "photographic-glossy" if profile.page == "A4" else "stationery"
+        return {"glossy": "photographic-glossy", "matte": "photographic-matte"}.get(profile.kind, "stationery")
 
     def inspect(self, profile: Profile) -> Record:
         base = dict(tray=tray(profile, []), simulated=False, rotation="", dpi=wire.DPI, direct=True)
@@ -259,11 +259,11 @@ class Direct:
             active = [j for j in found if j.get("job-state", 9) < 7]
             done = [j for j in found if j.get("job-state", 0) >= 7]
         ids = [j["job-id"] for j in done + active]
-        job = next(iter(active + done), {})
-        sheets = int(job.get("job-media-sheets-completed") or 0)
-        if active:
+        # Una hoja aceptada que ya se vio en la impresora y salió de su historial corto está terminada.
+        state = verdict(9 if number and not active else None, active, done, attempt)
+        if state == "Imprimiendo":
             reasons = printer_status_from([attributes(self.host)]).reasons
-            waiting = any("media-empty" in r or "media-needed" in r for r in reasons)
-            return "Esperando papel" if waiting else "Imprimiendo", ids, sheets
-        state = {9: "Terminada", 7: "Cancelada", 8: "Cancelada"}.get(job.get("job-state", 0), "Revisar")
-        return state, ids, sheets
+            if any("media-empty" in r or "media-needed" in r for r in reasons):
+                state = "Esperando papel"
+        job = next(iter(active + done), {})
+        return state, ids, int(job.get("job-media-sheets-completed") or 0)

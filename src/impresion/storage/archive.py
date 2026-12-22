@@ -69,7 +69,7 @@ class Archive:
         key = uuid4().hex
         if private:
             self.expire()
-            self.expires[key] = time.monotonic() + 1800
+            self.expires[key] = time.monotonic() + (14400 if meta.get("side") == "back" else 1800)
         for n, (data, slots) in enumerate(outputs, 1):
             pages = PdfReader(BytesIO(data)).pages
             if not 1 <= len(pages) <= 1 + int(profile.duplex):

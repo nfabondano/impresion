@@ -118,7 +118,8 @@ def install(directory: Path, root: Path) -> None:
     actions = "".join(
         f"\n[Desktop Action {key}]\nName={name}\nExec={command} --section {key}\n" for key, name in SECTIONS.items()
     )
-    entry.write_text(f"""[Desktop Entry]
+    entry.write_text(
+        f"""[Desktop Entry]
 Type=Application
 Name=Impresión
 GenericName=Estudio de impresión
@@ -131,7 +132,9 @@ Keywords=Epson;PDF;Magic;Planechase;Imprimir;
 StartupNotify=true
 StartupWMClass={WINDOW_CLASS}
 Actions={";".join(SECTIONS)};
-{actions}""")
+{actions}""",
+        encoding="utf-8",
+    )
     print(entry)
 
 

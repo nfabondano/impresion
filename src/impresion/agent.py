@@ -111,8 +111,8 @@ def status(studio: Studio, args: argparse.Namespace) -> Any:
     board = studio.json("dashboard")
     keys = ("ready", "message", "paper", "tray", "markers")
     printers = {
-        name: studio.json(f"printer/status?profile={profile}")
-        for name, profile in (("cartas", "magic"), ("documentos", "documentos"))
+        name: studio.json(f"printer/status?use={use}")
+        for name, use in (("cartas", "glossy"), ("cartas_normal", "plain"), ("documentos", "documents"))
     }
     return dict(
         version=board["version"],
@@ -268,6 +268,28 @@ def name_card(studio: Studio, args: argparse.Namespace) -> Any:
     return next(i for i in summary(project)["items"] if i["id"] == item["id"])
 
 
+USES = {"brillante": "glossy", "normal": "plain", "documentos": "documents", "fotos": "photos"}
+WORDS: dict[str, tuple[str, dict[str, Any]]] = {
+    "size": ("page", {"carta": "Letter", "a4": "A4", "oficio": "Legal"}),
+    "kind": ("kind", {"normal": "plain", "brillante": "glossy", "mate": "matte"}),
+    "slot": ("slot", {"bandeja2": "Cassette2", "posterior": "RearPaperFeed"}),
+    "color": ("color", {"color": True, "gris": False}),
+    "sides": ("sides", {"una": "one", "dos": "two"}),
+    "quality": ("quality", {"normal": "normal", "alta": "high"}),
+}
+
+
+def papers(studio: Studio, args: argparse.Namespace) -> Any:
+    """Papel, color y caras de cada uso. Sin opciones, solo consulta."""
+    setups = studio.json("profiles")["setups"]
+    new = {WORDS[k][0]: WORDS[k][1][getattr(args, k)] for k in WORDS if getattr(args, k)}
+    if new and not args.use:
+        raise AgentError("Indica qué uso quieres cambiar: " + ", ".join(USES))
+    if new:
+        setups = studio.json(f"setups/{USES[args.use]}", "PUT", json=setups[USES[args.use]] | new)
+    return {name: setups[key] for name, key in USES.items() if not args.use or name == args.use}
+
+
 def prepare(studio: Studio, args: argparse.Namespace) -> Any:
     """Un resultado por papel: cada uno es una tirada distinta."""
     used = {i["paper"] for i in studio.json(f"projects/{args.project}")["items"]}
@@ -282,6 +304,10 @@ def sheets(studio: Studio, project: str, paper: str) -> dict[str, Any]:
     cost = studio.json(f"costs/{snap['id']}")["budget"]
     return dict(
         snapshot=snap["id"],
+        paper=snap["profile"]["label"],
+        color=snap["profile"]["color"],
+        sides="dos" if snap["profile"]["duplex"] or snap.get("other") else "una",
+        backs=snap.get("other"),
         sheets=[
             dict(
                 n=s["n"],
@@ -310,6 +336,12 @@ def export(studio: Studio, args: argparse.Namespace) -> Any:
         data = studio.call(f"snapshots/{result[name]['snapshot']}/pdf").content
         atomic_write(file, data)
         result[name] |= dict(file=str(file), bytes=len(data))
+        if behind := result[name]["backs"]:  # papel que se voltea a mano: los dorsos van en otro archivo
+            other = file.with_name(f"{file.stem}-dorsos{file.suffix}")
+            if other.exists() and not args.overwrite:
+                raise AgentError(f"Ya existe {other}. Usa --sobrescribir para reemplazarlo.")
+            atomic_write(other, studio.call(f"snapshots/{behind}/pdf").content)
+            result[name]["backs_file"] = str(other)
     return result
 
 
@@ -359,6 +391,17 @@ def parser() -> argparse.ArgumentParser:
     label.add_argument("project")
     label.add_argument("card")
     label.add_argument("name")
+    how = add("papel", papers, "Ver o cambiar papel, color y caras de cada uso")
+    how.add_argument("use", nargs="?", choices=USES)
+    for flag, key in (
+        ("tamano", "size"),
+        ("tipo", "kind"),
+        ("bandeja", "slot"),
+        ("color", "color"),
+        ("caras", "sides"),
+        ("calidad", "quality"),
+    ):
+        how.add_argument(f"--{flag}", dest=key, choices=WORDS[key][1])
     ready = add("preparar", prepare, "Distribuir las hojas de cada papel y revisar avisos")
     ready.add_argument("project")
     ready.add_argument("--papel", dest="paper", choices=("brillante", "normal"))

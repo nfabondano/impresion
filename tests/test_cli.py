@@ -1,4 +1,5 @@
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -29,6 +30,7 @@ def manifest_row(name: str, front: Path, back: Path | None = None, oversized: bo
     }
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Comando heredado: solo Linux")
 def test_deck_from_manifest_splits_oversized_without_network(capsys):
     Path("cache").mkdir()
     rows = [
@@ -84,6 +86,7 @@ def test_layout_errors_exit_2(capsys, extra, message):
     assert not Path("out").exists()
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Comando heredado: solo Linux")
 def test_layout_reports_mixed_sheets(capsys):
     Path("cache").mkdir()
     rows = [manifest_row("Plano", FIX / "plane.png", oversized=True)]

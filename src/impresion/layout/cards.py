@@ -2,13 +2,14 @@
 
 import io
 from collections import Counter, defaultdict
+from contextlib import nullcontext
 from datetime import UTC, datetime
 from hashlib import sha256
 from typing import Any
 
 from fpdf import FPDF
 
-from impresion.domain.profiles import Profile
+from impresion.domain.profiles import Correction, Profile
 from impresion.images.normalize import prepare
 from proxies.layout import best_grid, mixed_layout
 from proxies.mixing import optimize_mix
@@ -31,7 +32,7 @@ def slots_for(grid, items, card, bleed, profile, correction):
     return result
 
 
-def plan(project, profile, correction, only_back=None, paper="glossy"):
+def plan(project, profile, correction, only_back=None, paper="glossy", two=False):
     groups = defaultdict(list)
     backs = []
     warnings = []
@@ -56,8 +57,10 @@ def plan(project, profile, correction, only_back=None, paper="glossy"):
             if item.id == only_back and item.back:
                 groups[card].append(dict(face, sha=item.back.sha256, face="Dorso"))
             continue
+        if two and (behind := item.back.sha256 if item.back else common_back(settings)):
+            face["back"] = behind
         groups[card].extend(face.copy() for _ in range(item.qty))
-        if item.back:
+        if item.back and not two:
             backs.extend((card, dict(face, sha=item.back.sha256, face="Dorso")) for _ in range(item.qty))
         if item.source.get("image_status") in ("lowres", "placeholder", "missing"):
             warnings.append(f"{item.name} · {item.source['image_status']}")
@@ -121,6 +124,25 @@ def plan(project, profile, correction, only_back=None, paper="glossy"):
     return sheets, warnings
 
 
+def common_back(settings):
+    """Dorso elegido para las cartas que no tienen el suyo."""
+    return settings.backs if settings.backs not in ("none", "auto") else None
+
+
+def reverse(sheet: list[dict[str, Any]], profile: Profile, correction: Correction) -> list[dict[str, Any]]:
+    """Dorso de una hoja que se voltea por el lado largo: cada pieza queda detrás de su frente."""
+    out = []
+    for slot in sheet:
+        base = {k: v for k, v in slot.items() if k in ("y", "w", "h", "rotate", "card", "bleed")}
+        base["x"] = profile.width - slot["x"] - slot["w"]
+        if slot.get("back"):
+            base |= dict(name=slot["name"], id=slot["id"], sha=slot["back"], face="Dorso")
+            # Una carta acostada mira al lado contrario vista desde atrás.
+            base |= {"flip": True} if slot["rotate"] else {}
+        out.append(correction.place(profile, base))
+    return out
+
+
 def pin_positions(sheets, items, warnings):
     """Reservar destinos explícitos. El resto conserva su orden relativo."""
     pins = {
@@ -131,7 +153,7 @@ def pin_positions(sheets, items, warnings):
     }
     if not pins:
         return
-    fields = ("name", "sha", "id", "face", "fit", "trim")
+    fields = ("name", "sha", "id", "face", "fit", "trim", "back")
     pieces = defaultdict(list)
     for sheet in sheets:
         for slot in sheet:
@@ -248,8 +270,26 @@ def render(
     cut: bool = True,
     cache: dict[Any, Any] | None = None,
     sheet: int = 0,
+    back: list[dict[str, Any]] | None = None,
 ) -> bytes:
     pdf = pdf_page(profile)
+    pieces(pdf, store, profile, slots, cut, cache)
+    if sheet:
+        numbering(pdf, slots, sheet)
+    if back:
+        pdf.add_page()
+        pieces(pdf, store, profile, back, False, cache)
+    return bytes(pdf.output())
+
+
+def pieces(
+    pdf: FPDF,
+    store: ImageStore,
+    profile: Profile,
+    slots: list[dict[str, Any]],
+    cut: bool,
+    cache: dict[Any, Any] | None,
+) -> None:
     for slot in slots:
         if not slot.get("sha"):
             continue
@@ -269,9 +309,8 @@ def render(
             if cache is not None and len(cache) < 16:
                 cache[key] = (data, quality)
         slot.update(quality)
-        pdf.image(io.BytesIO(data), slot["x"], slot["y"], slot["w"], slot["h"])
+        middle = slot["x"] + slot["w"] / 2, slot["y"] + slot["h"] / 2
+        with pdf.rotation(180, *middle) if slot.get("flip") else nullcontext():
+            pdf.image(io.BytesIO(data), slot["x"], slot["y"], slot["w"], slot["h"])
         if cut:
             marks(pdf, slot, slots)
-    if sheet:
-        numbering(pdf, slots, sheet)
-    return bytes(pdf.output())

@@ -6,8 +6,8 @@ from datetime import date
 from PIL import Image, ImageOps
 from pypdf import PdfReader, PdfWriter, Transformation
 
-from impresion.domain.profiles import BOND, MAGIC
-from impresion.domain.studio import calibration
+from impresion.domain.profiles import SIZES, Setup
+from impresion.domain.studio import calibration, paired
 from impresion.layout.cards import pdf_page
 
 PT = 72 / 25.4
@@ -40,12 +40,24 @@ def recent(downloads):
     return sorted(items, key=lambda x: x["stamp"])
 
 
-def documents(db, files, duplex=False, real=False, color=False):
-    profile = BOND.model_copy(update={"duplex": duplex, "color": color})
+def documents(db, files, chosen: Setup, real=False, side=None):
+    """PDF en el papel elegido. Si la impresora no voltea sola salen dos versiones: `other` son los dorsos."""
+    profile = chosen.profile()
+    duplex = profile.duplex
+    manual = chosen.manual
+    if manual and not side:
+        front = documents(db, files, chosen, real, "front")
+        if front["total"] < 2:
+            return front
+        return paired(db, front, documents(db, files, chosen, real, "back"))
+    name = SIZES[chosen.page][0]
+    count = 0
+    total = sum(len(PdfReader(io.BytesIO(data)).pages) for data in files) if manual else 0
     correction = calibration(db, profile)
     warnings = []
 
     def outputs():
+        nonlocal count
         writer = PdfWriter()
         for index, data in enumerate(files, 1):
             pdf = PdfReader(io.BytesIO(data))
@@ -58,11 +70,14 @@ def documents(db, files, duplex=False, real=False, color=False):
                 w, h = float(box.width) / PT, float(box.height) / PT
                 if min(w, h) <= 0:
                     raise ValueError("Página con dimensiones inválidas.")
-                letter = abs(w - profile.width) < 0.1 and abs(h - profile.height) < 0.1
-                k = 1 if real or letter else min(1, (profile.width - 8) / w, (profile.height - 8) / h)
+                count += 1
+                if manual and (count % 2 == 1) != (side == "front"):
+                    continue
+                same = abs(w - profile.width) < 0.1 and abs(h - profile.height) < 0.1
+                k = 1 if real or same else min(1, (profile.width - 8) / w, (profile.height - 8) / h)
                 x, y = (profile.width - w * k) / 2, (profile.height - h * k) / 2
                 if k != 1:
-                    warnings.append(f"Archivo {index}, página {n} · ajustada al {100 * k:.1f} %")
+                    warnings.append(f"Archivo {index}, página {n} · ajustada a {name} al {100 * k:.1f} %")
                 elif min(x, y) < 3:
                     warnings.append(f"Archivo {index}, página {n} · comprueba los bordes al 100 %.")
                 if not duplex or len(writer.pages) == 1:
@@ -81,8 +96,14 @@ def documents(db, files, duplex=False, real=False, color=False):
                     writer = PdfWriter()
         if writer.pages:
             yield output(writer), []
+        if side == "back" and count % 2:
+            # La última hoja no tiene dorso: se imprime en blanco para conservar el orden de la pila.
+            writer = PdfWriter()
+            writer.add_blank_page(profile.width * PT, profile.height * PT)
+            yield output(writer), []
 
-    return db.snapshot(profile, "Documentos", outputs(), warnings, private=True)
+    title = "Documentos" + (" · Dorsos" if side == "back" else "")
+    return db.snapshot(profile, title, outputs(), warnings, private=True, side=side, total=total)
 
 
 def output(writer):
@@ -91,8 +112,10 @@ def output(writer):
     return buf.getvalue()
 
 
-def photos(db, files, mode, w, h, copies):
-    correction = calibration(db, MAGIC)
+def photos(db, files, mode, w, h, copies, chosen: Setup):
+    profile = chosen.model_copy(update={"sides": "one"}).profile()
+    page_w, page_h = profile.width, profile.height
+    correction = calibration(db, profile)
     areas = []
     warnings = []
 
@@ -105,9 +128,9 @@ def photos(db, files, mode, w, h, copies):
                 width, height = im.width * 25.4 / dpi[0], im.height * 25.4 / dpi[1]
                 if "dpi" not in im.info:
                     warnings.append("Sin resolución registrada. Se asumen 300 ppp.")
-            if not 5 <= width <= 200 or not 5 <= height <= 287:
-                raise ValueError("La foto no cabe en A4. Elige Ajustar.")
-            cols, rows = int(202 // (width + 2)), int(289 // (height + 2))
+            if not 5 <= width <= page_w - 9.9 or not 5 <= height <= page_h - 9.9:
+                raise ValueError("La foto no cabe en el papel. Elige otro tamaño.")
+            cols, rows = int((page_w - 8) // (width + 2)), int((page_h - 8) // (height + 2))
             if mode == "crop":
                 im = ImageOps.fit(
                     im,
@@ -120,23 +143,23 @@ def photos(db, files, mode, w, h, copies):
             a, b = im.width * k, im.height * k
             capacity = cols * rows
             for first in range(0, copies, capacity):
-                pdf = pdf_page(MAGIC)
+                pdf = pdf_page(profile)
                 count = min(capacity, copies - first)
                 for i in range(count):
-                    x = (210 - min(count, cols) * (width + 2) + 2) / 2 + (i % cols) * (width + 2) + (width - a) / 2
+                    x = (page_w - min(count, cols) * (width + 2) + 2) / 2 + (i % cols) * (width + 2) + (width - a) / 2
                     y = (
-                        (297 - ((count + cols - 1) // cols) * (height + 2) + 2) / 2
+                        (page_h - ((count + cols - 1) // cols) * (height + 2) + 2) / 2
                         + (i // cols) * (height + 2)
                         + (height - b) / 2
                     )
-                    left, top, pw, ph = correction.transform(MAGIC, x, y, a, b)
-                    if min(left, top, 210 - left - pw, 297 - top - ph) < 3:
+                    left, top, pw, ph = correction.transform(profile, x, y, a, b)
+                    if min(left, top, page_w - left - pw, page_h - top - ph) < 3:
                         raise ValueError("Revisa la calibración de foto.")
                     pdf.image(im, left, top, pw, ph)
                 areas.append(count * a * b)
                 yield bytes(pdf.output()), []
 
-    snap = db.snapshot(MAGIC, "Fotografías", outputs(), warnings, photo=True)
+    snap = db.snapshot(profile, "Fotografías", outputs(), warnings, photo=True)
     for sheet, area in zip(snap["sheets"], areas, strict=True):
         sheet["area"] = area
     return db.save("snapshot", snap["id"], snap)

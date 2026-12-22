@@ -122,7 +122,7 @@ def test_own_window_and_fallback(tmp_path, monkeypatch):
 
 def test_desktop_entry(tmp_path):
     desktop.main(["--data", str(tmp_path / "datos"), "--desktop", str(tmp_path / "share/applications")])
-    text = (tmp_path / "share/applications/impresion.desktop").read_text()
+    text = (tmp_path / "share/applications/impresion.desktop").read_text("utf-8")
     assert f"StartupWMClass={desktop.WINDOW_CLASS}" in text and "[Desktop Action fotos]" in text
     assert (tmp_path / "share/icons/hicolor/scalable/apps/impresion.svg").exists()
     assert not (tmp_path / "datos").exists()

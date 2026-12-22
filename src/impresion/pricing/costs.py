@@ -16,7 +16,7 @@ class Rates(BaseModel, allow_inf_nan=False):
 
 
 def quote(snap: dict[str, Any], rates: Rates, run: dict[str, Any] | None = None) -> dict[str, int]:
-    glossy = snap["profile"]["page"] == "A4"
+    glossy = not snap["profile"]["media"].startswith("PLAIN")
     sheet_cost = rates.pack / rates.count if glossy else rates.bond
     paper = ink = lost = cut = 0.0
     for sheet in snap["sheets"]:
@@ -24,7 +24,9 @@ def quote(snap: dict[str, Any], rates: Rates, run: dict[str, Any] | None = None)
         if run and not attempts:
             continue
         slots = [s for s in sheet["slots"] if s.get("sha")]
-        cost = sum(s["w"] * s["h"] / (66 * 91) * rates.ink for s in slots) if slots else sheet["pages"] * rates.document
+        faces = 2 if sheet["pages"] == 2 else 1
+        areas = [s["w"] * s["h"] * (faces if s.get("back") else 1) for s in slots]
+        cost = sum(areas) / (66 * 91) * rates.ink if slots else sheet["pages"] * rates.document
         if snap.get("photo"):
             cost = rates.ink * sheet["area"] / (66 * 91)
         base = 0 if snap.get("replacement") else sheet_cost

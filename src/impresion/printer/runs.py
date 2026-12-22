@@ -5,7 +5,7 @@ from time import time
 from uuid import uuid4
 
 from impresion.domain.profiles import Profile
-from impresion.domain.studio import calibration, version
+from impresion.domain.studio import version
 from impresion.layout.cards import intersects, render
 from impresion.pricing.costs import Rates
 from impresion.printer.device import Cups, Record, Simulator, tray
@@ -54,8 +54,22 @@ class Queue:
         r["updated"] = time()
         return self.db.save("run", r["id"], r)
 
-    def guard(self, profile: Profile, confirmed: bool) -> None:
+    def inspect(self, profile: Profile) -> Record:
+        """Estado de la impresora. El papel ya confirmado no se vuelve a preguntar mientras el panel no cambie."""
         info = inspect(self.device, profile)
+        tray = info["tray"]
+        known = self.db.get("settings", "paper-" + profile.slot, {})
+        info["confirmed"] = not info["paper"] and known == dict(needs=tray["needs"], panel=tray["panel"])
+        info["paper"] = info["paper"] or info["confirmed"]
+        return info
+
+    def remember(self, profile: Profile) -> None:
+        tray = inspect(self.device, profile)["tray"]
+        if not tray["match"]:
+            self.db.save("settings", "paper-" + profile.slot, dict(needs=tray["needs"], panel=tray["panel"]))
+
+    def guard(self, profile: Profile, confirmed: bool) -> None:
+        info = self.inspect(profile)
         if not info["ready"]:
             raise ValueError(info["message"])
         if not info["paper"] and not confirmed:
@@ -85,14 +99,14 @@ class Queue:
             profile = Profile(**snap["profile"])
             if snap.get("project") and not repeat:
                 p = self.repo.load(snap["project"])
-                if (
-                    version(p, calibration(self.db, profile), snap.get("back"), snap.get("paper", "glossy"))
-                    != snap["revision"]
-                ):
+                current = version(self.db, p, snap.get("back"), snap.get("paper", "glossy"), snap.get("side"))
+                if current != snap["revision"]:
                     raise ValueError("Cambió el proyecto o la calibración. Actualiza la vista previa.")
             if (snap.get("review") or snap.get("replacement")) and not checked:
                 raise ValueError("Revisa las esquinas y la orientación antes de imprimir.")
             self.guard(profile, checked)
+            if checked:
+                self.remember(profile)
             for sheet in snap["sheets"]:
                 self.db.read(snap, sheet["n"])
             if snap.get("replacement"):
@@ -128,9 +142,11 @@ class Queue:
                 self.save(r)
                 return
             state = sheet["state"]
+            profile = Profile(**r["profile"])
+            if state == "Revisar" and self.settled(profile, sheet):
+                state = sheet["state"]
             if state in UNCERTAIN or (r["paused"] and state == "Preparada"):
                 return
-            profile = Profile(**r["profile"])
             if state == "Preparada":
                 try:
                     self.guard(profile, r["checked"])
@@ -183,6 +199,17 @@ class Queue:
             else:
                 r["state"] = "Pausada" if r["paused"] else "En curso"
             self.save(r)
+
+    def settled(self, profile: Profile, sheet: Record) -> bool:
+        """Una hoja en duda se cierra sola si la impresora confirma después que la terminó. Nunca se reenvía."""
+        try:
+            state, ids, _ = self.device.poll(profile, sheet["attempts"][-1])
+        except ERRORS:
+            return False
+        if state != "Terminada" or not ids:
+            return False
+        sheet["state"] = "Enviada"  # el paso normal registra el final con sus datos
+        return True
 
     def change(self, key: str, action: str, n: int | None = None, decision: str | None = None) -> Record:
         with self.db.lock:

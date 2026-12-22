@@ -15,8 +15,8 @@ from fastapi.staticfiles import StaticFiles
 from pypdf.errors import PdfReadError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from impresion.domain.profiles import PROFILES, Correction, Favorite
-from impresion.domain.studio import calibration, plan_paper, prepare_project
+from impresion.domain.profiles import SETUPS, Correction, Favorite, Profile, Setup, Use
+from impresion.domain.studio import calibration, plan_paper, prepare_project, setup
 from impresion.images.quality import quality
 from impresion.importers.catalog import Catalog
 from impresion.importers.decks import COLUMNS, FORMATS, write
@@ -28,7 +28,7 @@ from impresion.maintenance.check import idle
 from impresion.pricing.costs import Rates, quote
 from impresion.printer.device import Cups, Simulator, cups_ready
 from impresion.printer.direct import Direct, search
-from impresion.printer.runs import Queue, inspect
+from impresion.printer.runs import Queue
 from impresion.session import Presence
 from impresion.storage.archive import Archive
 from impresion.storage.repository import stores
@@ -146,8 +146,17 @@ def create_app(root: Path, *, simulated: bool = True, downloads: Path | None = N
         )
 
     @app.get("/api/printer/status")
-    def status(profile: Literal["magic", "documentos", "mantenimiento", "foto", "planechase"] = "magic"):
-        return inspect(device, PROFILES[profile])
+    def status(use: Use = "glossy", snapshot: str | None = None):
+        """Estado y papel para un trabajo concreto o para uno de los usos configurados."""
+        profile = Profile(**db.get("snapshot", snapshot)["profile"]) if snapshot else setup(db, use).profile()
+        return queue.inspect(profile) | dict(profile=profile)
+
+    @app.delete("/api/printer/paper")
+    def forget_paper():
+        """Volver a preguntar qué papel hay cargado."""
+        for slot in ("RearPaperFeed", "Cassette2"):
+            db.save("settings", "paper-" + slot, {})
+        return dict(ok=True)
 
     @app.get("/api/printer/search")
     def look():
@@ -166,9 +175,17 @@ def create_app(root: Path, *, simulated: bool = True, downloads: Path | None = N
         device.scenario = name
         return status()
 
+    def setups():
+        return {use: setup(db, use) for use in SETUPS}
+
+    @app.put("/api/setups/{use}")
+    def change_setup(use: Use, body: Setup):
+        db.save("settings", "setup-" + use, body.model_dump())
+        return setups()
+
     @app.get("/api/profiles")
     def profiles():
-        return dict(profiles=PROFILES, favorite=fav(), rates=rates(), calibrations=db.all("calibration"))
+        return dict(setups=setups(), favorite=fav(), rates=rates(), calibrations=db.all("calibration"))
 
     @app.put("/api/profiles")
     def preferences(favorite: Favorite, rates: Rates):
@@ -303,6 +320,16 @@ def create_app(root: Path, *, simulated: bool = True, downloads: Path | None = N
         with state.lock(pid):
             return prepare_project(db, store, state.load(pid), back, paper=paper)
 
+    @app.post("/api/projects/{pid}/backs")
+    def common_back(pid: str, file: UploadFile | None = None):
+        """Dorso común para las cartas que no tienen el suyo. Sin archivo, lo quita."""
+        ref = store.put(file.file.read(50_000_001)) if file else None
+
+        def apply(p: Project):
+            p.settings = p.settings.model_copy(update={"backs": ref.sha256 if ref else "none"})
+
+        return state.mutate(pid, apply)
+
     @app.post("/api/import/grid")
     def grid(
         file: UploadFile,
@@ -340,9 +367,7 @@ def create_app(root: Path, *, simulated: bool = True, downloads: Path | None = N
     def docs(
         files: Annotated[list[UploadFile] | None, File()] = None,
         order: str = Form("[]"),
-        duplex: bool = Form(False),
         real: bool = Form(False),
-        color: bool = Form(False),
     ):
         import json
 
@@ -362,7 +387,7 @@ def create_app(root: Path, *, simulated: bool = True, downloads: Path | None = N
                 raise ValueError("Actualiza los PDF de hoy.")
         if not data:
             data = [f.file.read() for f in files]
-        return documents(db, data, duplex, real, color)
+        return documents(db, data, setup(db, "documents"), real)
 
     @app.post("/api/photos")
     def pictures(
@@ -372,15 +397,15 @@ def create_app(root: Path, *, simulated: bool = True, downloads: Path | None = N
         height: float = Form(150, gt=0),
         copies: int = Form(1, ge=1, le=99),
     ):
-        return photos(db, [f.file.read() for f in files], mode, width, height, copies)
+        return photos(db, [f.file.read() for f in files], mode, width, height, copies, setup(db, "photos"))
 
     @app.post("/api/calibration")
     def calibrate(
-        profile: Literal["magic", "documentos"] = Body("documentos"),
+        use: Annotated[Use, Body()] = "plain",
         duplex: bool = Body(False),
         correction: Annotated[Correction | None, Body()] = None,
     ):
-        p = PROFILES[profile].model_copy(update={"duplex": duplex and profile == "documentos"})
+        p = setup(db, use).model_copy(update={"sides": "two" if duplex else "one"}).profile()
         if correction:
             correction.date = str(date.today())
             db.save("calibration", p.key, correction.model_dump() | {"key": p.key})
@@ -389,7 +414,11 @@ def create_app(root: Path, *, simulated: bool = True, downloads: Path | None = N
 
     @app.post("/api/maintenance")
     def maintenance():
-        return db.snapshot(PROFILES["mantenimiento"], "Mantenimiento", [(build_pdf("letter", datetime.now()), [])], [])
+        chosen = setup(db, "plain").model_copy(update={"kind": "plain", "color": True, "sides": "one"})
+        if chosen.page == "Legal":
+            chosen = SETUPS["plain"]
+        page = "a4" if chosen.page == "A4" else "letter"
+        return db.snapshot(chosen.profile(), "Mantenimiento", [(build_pdf(page, datetime.now()), [])], [])
 
     @app.get("/api/snapshots/{key}")
     def snapshot(key: str):

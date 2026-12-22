@@ -4,4 +4,5 @@
 - Tablero para repartir cada carta: papel brillante, papel normal o «ya la tengo».
 - Cambio de edición, aviso de poca resolución y búsqueda de la misma carta más nítida.
 - Números de orden y de corte en la hoja.
+- Color o gris, una o dos caras, tamaño, tipo de papel y bandeja a tu elección, con dorsos para las cartas.
 - Impresión directa por WiFi en la Epson L8180 desde Windows, Mac y Linux.

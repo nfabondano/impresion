@@ -18,6 +18,12 @@ from proxies.store import ImageStore
 ImageFactory = Callable[..., bytes]
 
 
+@pytest.fixture(autouse=True)
+def quiet_alerts(monkeypatch):
+    """El aviso de error del sistema espera un clic en Windows y Mac: bloquearía las pruebas."""
+    monkeypatch.setattr("impresion.system.alert", lambda message: None)
+
+
 @pytest.fixture
 def image_bytes() -> ImageFactory:
     """Bytes de una imagen RGB sólida: image_bytes("PNG", (w, h))."""

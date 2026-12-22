@@ -23,7 +23,9 @@ La aplicación imprime por WiFi hablando directamente con la impresora (IPP). No
 | Alimentador posterior | A4 fotográfico brillante, brillo hacia arriba | Cartas y fotos |
 | Bandeja 2, cajón inferior | Carta, papel normal | Cartas en papel normal y documentos |
 
-El papel que la impresora cree tener se registra en su pantalla, en **Configuración → Config. de la impresora → Configuración de fuente de papel → Configuración de papel**. Si no coincide, la aplicación lo avisa y pide confirmar.
+Es la configuración inicial. Se cambia en **Impresora → Qué papel usa cada cosa**.
+
+El papel que la impresora cree tener se registra en su pantalla, en **Configuración → Config. de la impresora → Configuración de fuente de papel → Configuración de papel**. Si no coincide, la aplicación lo avisa y pide confirmarlo una vez.
 
 ## Primera hoja
 

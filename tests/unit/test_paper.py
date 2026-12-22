@@ -12,7 +12,7 @@ from impresion.printer.runs import Queue
 from impresion.storage.archive import Archive
 from impresion.storage.repository import stores
 
-REAL = json.loads((Path(__file__).parents[1] / "fixtures/l8180_media_ready.json").read_text())
+REAL = json.loads((Path(__file__).parents[1] / "fixtures/l8180_media_ready.json").read_text("utf-8"))
 
 
 @pytest.fixture

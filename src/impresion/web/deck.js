@@ -1,7 +1,7 @@
 // Reglas del tablero sin DOM: filtrar, mover, separar copias. Las prueba tests/js/deck.test.mjs.
 export const PAPERS = {
-  glossy: { name: "Papel brillante", short: "Brillante", key: "1", sheet: "A4 · bandeja posterior", icon: "Fotos" },
-  plain: { name: "Papel normal", short: "Normal", key: "2", sheet: "Carta · bandeja 2", icon: "Documentos" },
+  glossy: { name: "Papel brillante", short: "Brillante", key: "1", icon: "Fotos" },
+  plain: { name: "Papel normal", short: "Normal", key: "2", icon: "Documentos" },
   none: { name: "Ya la tengo", short: "Ya la tengo", key: "3", sheet: "No se imprime", icon: "check" },
 };
 export const LEVELS = { nitida: "Nítida", justa: "Justa", baja: "Baja" };
