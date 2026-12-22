@@ -93,6 +93,11 @@ def test_asks_again_encrypted_when_required(monkeypatch):
     assert direct.call("192.168.0.5", b"")[0] == 0
     direct.call("192.168.0.5", b"")
     assert schemes == ["http", "https", "https"]
+    # Una impresora guardada sin huella nunca pasa a un cifrado sin comprobar: hay que conectarla otra vez.
+    schemes.clear()
+    with pytest.raises(direct.SSLError):
+        direct.call("192.168.0.5", b"", b"hoja", pin="")
+    assert schemes == ["http"]
 
 
 def test_only_local_addresses():

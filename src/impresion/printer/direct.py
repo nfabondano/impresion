@@ -54,7 +54,7 @@ def fingerprint(host: str) -> str:
         return sha256(secure.getpeercert(True) or b"").hexdigest()
 
 
-def web(pin: str = "") -> requests.Session:
+def web(pin: str | None = None) -> requests.Session:
     http = requests.Session()
     if pin:
         http.mount("https://", Pinned(pin))
@@ -62,7 +62,10 @@ def web(pin: str = "") -> requests.Session:
     return http
 
 
-def call(host: str, body: bytes, data: bytes = b"", timeout: float = 8, pin: str = "") -> tuple[int, list[Record]]:
+def call(
+    host: str, body: bytes, data: bytes = b"", timeout: float = 8, pin: str | None = None
+) -> tuple[int, list[Record]]:
+    """`pin` es la huella guardada; vacía si la impresora se conectó sin cifrado. None: buscar o conectar."""
     target = f"[{host}]" if ":" in host else host
     headers = {"Content-Type": "application/ipp", "Accept": "application/ipp"}
 
@@ -80,8 +83,11 @@ def call(host: str, body: bytes, data: bytes = b"", timeout: float = 8, pin: str
                 verify=False,
             )
 
-    reply = post("https" if pin or host in SECURE else "http")
-    if reply.status_code == 426 and host not in SECURE:
+    known = pin is None and host in SECURE
+    reply = post("https" if pin or known else "http")
+    if reply.status_code == 426 and pin is not None:
+        raise SSLError("La impresora pide una conexión cifrada y no hay huella guardada.")
+    if reply.status_code == 426 and not known:
         # La L8180 responde «426 Upgrade Required» sin cifrado, antes de atender la petición.
         SECURE.add(host)
         reply = post("https")
@@ -94,7 +100,7 @@ def uri(host: str) -> str:
     return f"ipp://{f'[{host}]' if ':' in host else host}:{PORT}/ipp/print"
 
 
-def attributes(host: str, timeout: float = 8, pin: str = "") -> Record:
+def attributes(host: str, timeout: float = 8, pin: str | None = None) -> Record:
     body = wire.encode(wire.PRINTER, uri(host), [(wire.KEYWORD, "requested-attributes", ASKED)])
     status, groups = call(host, body, timeout=timeout, pin=pin)
     if status >= 0x100:
@@ -119,7 +125,7 @@ def clean_host(text: str) -> str:
     return str(address)
 
 
-def describe(host: str, timeout: float = 5, pin: str = "") -> Record:
+def describe(host: str, timeout: float = 5, pin: str | None = None) -> Record:
     info = attributes(host, timeout, pin)
     formats = info.get("document-format-supported") or []
     return dict(
