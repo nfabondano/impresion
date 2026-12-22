@@ -46,3 +46,8 @@ Las rutas tienen el prefijo `/api`. Las operaciones de escritura desde la interf
 - POST runs inicia una versión aprobada. GET runs/{id} y costs/{id} muestran avance y costos. POST runs/{id}/pause, resume, recover, replace, confirm o close operan sobre la tirada. POST simulator solo admite escenarios en modo simulado.
 
 El catálogo respeta una pausa global tras HTTP 429, limita las consultas, agrupa identificadores y conserva resultados. Consultar las [reglas de Scryfall](https://scryfall.com/docs/faqs/i-m-having-trouble-accessing-the-scryfall-api-or-i-m-blocked-17) antes de modificar los límites.
+
+## Archivos y equipos ajenos
+
+- El XML de mazos y de Word se lee sin entidades (`parse_xml`, en `proxies/importers/base.py`).
+- La Epson crea su propio certificado y ninguna autoridad lo firma. Al conectarla se guarda su huella y después solo se habla con esa impresora. Si la huella cambia no se envía nada y se pide conectarla otra vez.

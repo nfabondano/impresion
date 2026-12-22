@@ -5,8 +5,11 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Protocol
+from xml.etree.ElementTree import Element, ParseError
 
 import requests
+from defusedxml.common import DefusedXmlException
+from defusedxml.ElementTree import fromstring
 from pydantic import BaseModel, Field
 
 from ..models import ImageRef, ItemDraft
@@ -19,6 +22,14 @@ MAX_QTY = 99  # Item.qty va de 1 a 99: las cantidades mayores se parten en vario
 
 class InvalidInputError(ValueError):
     """La entrada del usuario no es válida (→ HTTP 422)."""
+
+
+def parse_xml(data: str | bytes) -> Element:
+    """XML de un archivo ajeno. Sin entidades: unas pocas líneas podrían agotar la memoria o leer otros archivos."""
+    try:
+        return fromstring(data)
+    except DefusedXmlException as exc:
+        raise ParseError("contiene entidades no permitidas") from exc
 
 
 class UpstreamError(RuntimeError):

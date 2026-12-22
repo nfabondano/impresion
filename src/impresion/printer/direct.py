@@ -6,12 +6,16 @@ La impresora anuncia AirPrint e IPP: acepta PWG Raster a 360 ppp y elegir bandej
 import ipaddress
 import re
 import socket
+import ssl
 import warnings
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
+from hashlib import sha256
 from typing import Any
 
 import requests
+from requests.adapters import HTTPAdapter
+from requests.exceptions import SSLError
 from urllib3.exceptions import InsecureRequestWarning
 
 from impresion.domain.profiles import Profile
@@ -30,19 +34,42 @@ PORT = 631
 SECURE: set[str] = set()  # impresoras que exigen conexión cifrada
 
 
-def web() -> requests.Session:
+class Pinned(HTTPAdapter):
+    """Solo habla con la impresora que se conectó: exige la huella de su certificado."""
+
+    def __init__(self, pin: str) -> None:
+        self.pin = pin
+        super().__init__()
+
+    def init_poolmanager(self, *args: Any, **kwargs: Any) -> Any:
+        return super().init_poolmanager(*args, assert_fingerprint=self.pin, **kwargs)
+
+
+def fingerprint(host: str) -> str:
+    """Huella del certificado que presenta la impresora, para reconocerla después."""
+    context = ssl.create_default_context()
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    with socket.create_connection((host, PORT), 5) as raw, context.wrap_socket(raw) as secure:
+        return sha256(secure.getpeercert(True) or b"").hexdigest()
+
+
+def web(pin: str = "") -> requests.Session:
     http = requests.Session()
+    if pin:
+        http.mount("https://", Pinned(pin))
     http.trust_env = False  # la impresora está en la red de casa: nunca pasar por un proxy
     return http
 
 
-def call(host: str, body: bytes, data: bytes = b"", timeout: float = 8) -> tuple[int, list[Record]]:
+def call(host: str, body: bytes, data: bytes = b"", timeout: float = 8, pin: str = "") -> tuple[int, list[Record]]:
     target = f"[{host}]" if ":" in host else host
     headers = {"Content-Type": "application/ipp", "Accept": "application/ipp"}
 
     def post(scheme: str) -> requests.Response:
-        with web() as http, warnings.catch_warnings():
-            # El certificado lo crea la propia impresora y ninguna autoridad lo firma. La dirección es local.
+        with web(pin) as http, warnings.catch_warnings():
+            # El certificado lo crea la propia impresora y ninguna autoridad lo firma. En su lugar se comprueba
+            # la huella guardada al conectarla (`pin`).
             warnings.simplefilter("ignore", InsecureRequestWarning)
             return http.post(
                 f"{scheme}://{target}:{PORT}/ipp/print",
@@ -53,7 +80,7 @@ def call(host: str, body: bytes, data: bytes = b"", timeout: float = 8) -> tuple
                 verify=False,
             )
 
-    reply = post("https" if host in SECURE else "http")
+    reply = post("https" if pin or host in SECURE else "http")
     if reply.status_code == 426 and host not in SECURE:
         # La L8180 responde «426 Upgrade Required» sin cifrado, antes de atender la petición.
         SECURE.add(host)
@@ -67,9 +94,9 @@ def uri(host: str) -> str:
     return f"ipp://{f'[{host}]' if ':' in host else host}:{PORT}/ipp/print"
 
 
-def attributes(host: str, timeout: float = 8) -> Record:
+def attributes(host: str, timeout: float = 8, pin: str = "") -> Record:
     body = wire.encode(wire.PRINTER, uri(host), [(wire.KEYWORD, "requested-attributes", ASKED)])
-    status, groups = call(host, body, timeout=timeout)
+    status, groups = call(host, body, timeout=timeout, pin=pin)
     if status >= 0x100:
         raise OSError("La impresora no permitió consultar su estado.")
     out: Record = {}
@@ -92,8 +119,8 @@ def clean_host(text: str) -> str:
     return str(address)
 
 
-def describe(host: str, timeout: float = 5) -> Record:
-    info = attributes(host, timeout)
+def describe(host: str, timeout: float = 5, pin: str = "") -> Record:
+    info = attributes(host, timeout, pin)
     formats = info.get("document-format-supported") or []
     return dict(
         host=host,
@@ -170,11 +197,18 @@ class Direct:
     def host(self) -> str:
         return str(self.db.get("settings", "printer", {}).get("host", ""))
 
+    @property
+    def pin(self) -> str:
+        return str(self.db.get("settings", "printer", {}).get("pin", ""))
+
     def connect(self, text: str) -> Record:
         """Guardar la impresora elegida después de comprobar que responde. No imprime."""
         host = clean_host(text)
         try:
             found = describe(host)
+            if host in SECURE:
+                pin = fingerprint(host)
+                found = describe(host, pin=pin) | dict(pin=pin)
         except OSError as exc:
             raise ValueError("Nadie responde en esa dirección. Comprueba que ambos estén en el mismo WiFi.") from exc
         if not found["ready"]:
@@ -191,7 +225,11 @@ class Direct:
             return base | dict(
                 ready=False, paper=False, registered=False, markers=[], setup=True, message="Conecta la impresora"
             )
-        info = attributes(self.host)
+        try:
+            info = attributes(self.host, pin=self.pin)
+        except SSLError:
+            message = "La impresora ya no se identifica igual. Si la restableciste o la cambiaste, conéctala otra vez."
+            return base | dict(ready=False, paper=False, registered=False, markers=[], message=message)
         status = asdict(printer_status_from([info]))
         media = info.get("media-col-ready", [])
         seen = tray(profile, media)
@@ -213,7 +251,7 @@ class Direct:
             (wire.KEYWORD, "which-jobs", which),
             (wire.KEYWORD, "requested-attributes", names),
         ]
-        status, groups = call(self.host, wire.encode(wire.JOBS, uri(self.host), asked))
+        status, groups = call(self.host, wire.encode(wire.JOBS, uri(self.host), asked), pin=self.pin)
         if status >= 0x100 and status != 0x406:
             raise OSError("La impresora no permitió consultar sus trabajos.")
         return [g for g in groups[1:] if "job-id" in g]
@@ -229,7 +267,7 @@ class Direct:
 
     def validate(self, profile: Profile) -> None:
         """Preguntar si aceptaría el trabajo. No envía la hoja ni imprime."""
-        status, groups = call(self.host, self.request(wire.VALIDATE, profile, "Comprobación"))
+        status, groups = call(self.host, self.request(wire.VALIDATE, profile, "Comprobación"), pin=self.pin)
         if status >= 0x100:
             reason = groups[0].get("status-message") if groups else ""
             raise ValueError(f"La impresora no acepta esta configuración. {reason or hex(status)}")
@@ -238,7 +276,7 @@ class Direct:
         sheets = wire.pages(data, profile)
         document = wire.raster(sheets, profile, self.media_type(profile))
         self.validate(profile)
-        status, groups = call(self.host, self.request(wire.PRINT, profile, title), document, timeout=180)
+        status, groups = call(self.host, self.request(wire.PRINT, profile, title), document, timeout=180, pin=self.pin)
         number = next((g["job-id"] for g in groups if "job-id" in g), None)
         if status >= 0x100 or number is None:
             raise ValueError("La impresora no confirmó la hoja. Mira el panel.")
@@ -254,7 +292,7 @@ class Direct:
         done = [] if active else mine("completed")
         if not active and not done and number:
             asked: list[Any] = [(wire.INTEGER, "job-id", number)]
-            status, groups = call(self.host, wire.encode(wire.JOB, uri(self.host), asked))
+            status, groups = call(self.host, wire.encode(wire.JOB, uri(self.host), asked), pin=self.pin)
             found = [g for g in groups[1:] if "job-id" in g] if status < 0x100 else []
             active = [j for j in found if j.get("job-state", 9) < 7]
             done = [j for j in found if j.get("job-state", 0) >= 7]
@@ -262,7 +300,7 @@ class Direct:
         # Una hoja aceptada que ya se vio en la impresora y salió de su historial corto está terminada.
         state = verdict(9 if number and not active else None, active, done, attempt)
         if state == "Imprimiendo":
-            reasons = printer_status_from([attributes(self.host)]).reasons
+            reasons = printer_status_from([attributes(self.host, pin=self.pin)]).reasons
             if any("media-empty" in r or "media-needed" in r for r in reasons):
                 state = "Esperando papel"
         job = next(iter(active + done), {})

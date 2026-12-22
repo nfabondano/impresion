@@ -8,9 +8,9 @@ import io
 import re
 from dataclasses import dataclass, field
 from typing import Any
-from xml.etree.ElementTree import Element, ParseError, fromstring
+from xml.etree.ElementTree import Element, ParseError
 
-from proxies.importers.base import InvalidInputError
+from proxies.importers.base import InvalidInputError, parse_xml
 
 LANGS = {
     "en": "en", "english": "en", "inglés": "en", "es": "es", "sp": "es", "spanish": "es", "español": "es",
@@ -265,7 +265,7 @@ def read_table(rows: list[list[str]], header: bool, columns: list[str] | None) -
 
 def read_xml(text: str) -> Deck:
     try:
-        root = fromstring(text)
+        root = parse_xml(text)
     except ParseError as exc:
         raise InvalidInputError("El archivo XML está incompleto o dañado.") from exc
     if root.tag == "Deck":

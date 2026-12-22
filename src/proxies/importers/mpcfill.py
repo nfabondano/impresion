@@ -24,7 +24,7 @@ from pathlib import PurePosixPath
 from typing import Any
 
 # ElementTree no resuelve entidades externas (sin XXE); la entrada es el XML que el propio usuario sube.
-from xml.etree.ElementTree import Element, ParseError, fromstring
+from xml.etree.ElementTree import Element, ParseError
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -37,6 +37,7 @@ from .base import (
     InvalidInputError,
     UpstreamError,
     add_item,
+    parse_xml,
     register,
 )
 from .image_url import download_image
@@ -124,7 +125,7 @@ def parse_cards(parent: Element | None) -> list[CardEntry]:
 
 def parse_order(xml: str) -> Order:
     try:
-        root = fromstring(xml)
+        root = parse_xml(xml)
     except ParseError as e:
         raise InvalidInputError(f"XML no válido: {e}") from e
     if root.tag != "order":

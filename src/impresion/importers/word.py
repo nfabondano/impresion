@@ -10,13 +10,13 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from posixpath import normpath
 from typing import Any
-from xml.etree.ElementTree import Element, fromstring
+from xml.etree.ElementTree import Element
 from zipfile import BadZipFile, ZipFile
 
 from PIL import Image, ImageStat
 
 from impresion.importers.grid import detect
-from proxies.importers.base import MAX_QTY, InvalidInputError
+from proxies.importers.base import MAX_QTY, InvalidInputError, parse_xml
 from proxies.models import Item, Paper, new_id
 from proxies.store import ImageStore
 
@@ -126,10 +126,10 @@ def read_word(data: bytes, store: ImageStore, card: str, paper: Paper) -> tuple[
             names = set(z.namelist())
             if sum(i.file_size for i in z.infolist()) > MAX_TOTAL:
                 raise InvalidInputError("El Word ocupa demasiado. Divídelo en varios archivos.")
-            root = fromstring(z.read("word/document.xml"))
+            root = parse_xml(z.read("word/document.xml"))
             links = {}
             if "word/_rels/document.xml.rels" in names:
-                for rel in fromstring(z.read("word/_rels/document.xml.rels")):
+                for rel in parse_xml(z.read("word/_rels/document.xml.rels")):
                     path = normpath("word/" + rel.get("Target", "")).removeprefix("word//")
                     path = path.lstrip("/")
                     if path in names:

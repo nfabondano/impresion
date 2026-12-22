@@ -107,6 +107,8 @@ def test_presence_waits_for_every_window():
 
 def test_own_window_and_fallback(tmp_path, monkeypatch):
     popen, web = Mock(), Mock()
+    monkeypatch.setattr(desktop.system, "WINDOWS", False)
+    monkeypatch.setattr(desktop.system, "MAC", False)
     monkeypatch.setattr(desktop.subprocess, "Popen", popen)
     monkeypatch.setattr(desktop.webbrowser, "open", web)
     monkeypatch.setattr(desktop.shutil, "which", lambda name: "/bin/chromium" if name == "chromium" else None)
@@ -118,6 +120,16 @@ def test_own_window_and_fallback(tmp_path, monkeypatch):
     monkeypatch.setattr(desktop.shutil, "which", lambda name: None)
     desktop.open_window("http://127.0.0.1:1/", tmp_path)
     web.assert_called_once()
+
+
+def test_browser_in_each_system(tmp_path, monkeypatch):
+    edge = tmp_path / "Microsoft/Edge/Application/msedge.exe"
+    edge.parent.mkdir(parents=True)
+    edge.touch()
+    for key in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"):
+        monkeypatch.setenv(key, str(tmp_path))
+    monkeypatch.setattr(desktop.system, "WINDOWS", True)
+    assert desktop.system.browser() == str(edge)
 
 
 def test_desktop_entry(tmp_path):
