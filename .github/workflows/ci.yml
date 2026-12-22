@@ -1,0 +1,109 @@
+name: Comprobar y publicar
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pruebas:
+    name: Pruebas · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --frozen
+      - run: uv run --no-sync pytest -q --ignore tests/visual
+      - if: runner.os == 'Linux'
+        run: make lint types jscheck
+
+  navegador:
+    name: Navegador
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --frozen
+      - run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+        working-directory: tests/e2e
+      - run: node tests/e2e/run.cjs
+
+  instalador:
+    name: Instalador · ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest, file: Impresion-Windows.exe }
+          - { name: Mac-Apple, os: macos-latest, file: Impresion-Mac-Apple.dmg }
+          - { name: Mac-Intel, os: macos-15-intel, file: Impresion-Mac-Intel.dmg }
+          - { name: Linux, os: ubuntu-22.04, file: Impresion-Linux.tar.gz }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --frozen --no-dev
+      - run: uv pip install pyinstaller==6.22.3
+      - run: uv run --no-sync pyinstaller --noconfirm packaging/impresion.spec
+
+      - name: Crear el instalador de Windows, instalarlo y abrirlo
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path pyproject.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$v" packaging\windows.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Start-Process -Wait dist\Impresion-Windows.exe -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES"
+          uv run --no-sync python packaging/comprobar.py "$env:LOCALAPPDATA\Programs\Impresion\Impresion.exe"
+
+      - name: Crear la imagen de Mac, montarla y abrir la aplicación
+        if: runner.os == 'macOS'
+        run: |
+          mkdir dist/disco && cp -R dist/Impresion.app dist/disco/ && ln -s /Applications dist/disco/Aplicaciones
+          for i in 1 2 3; do hdiutil create -volname Impresion -srcfolder dist/disco -ov -format UDZO "dist/${{ matrix.file }}" && break; sleep 5; done
+          hdiutil attach "dist/${{ matrix.file }}" -mountpoint /tmp/impresion-disco -nobrowse
+          codesign --verify --deep --strict /tmp/impresion-disco/Impresion.app
+          uv run --no-sync python packaging/comprobar.py /tmp/impresion-disco/Impresion.app/Contents/MacOS/impresion
+
+      - name: Crear el paquete de Linux, extraerlo y abrirlo
+        if: runner.os == 'Linux'
+        run: |
+          tar -C dist -czf "dist/${{ matrix.file }}" impresion
+          mkdir /tmp/prueba && tar -C /tmp/prueba -xzf "dist/${{ matrix.file }}"
+          uv run --no-sync python packaging/comprobar.py /tmp/prueba/impresion/impresion
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: dist/${{ matrix.file }}
+          if-no-files-found: error
+
+  publicar:
+    name: Publicar la versión
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [pruebas, navegador, instalador]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: archivos
+          merge-multiple: true
+      - run: cd archivos && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - run: gh release create "$GITHUB_REF_NAME" archivos/* --title "Impresión ${GITHUB_REF_NAME#v}" --notes-file packaging/novedades.md
+        env:
+          GH_TOKEN: ${{ github.token }}

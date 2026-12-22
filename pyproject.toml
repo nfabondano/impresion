@@ -1,0 +1,65 @@
+[project]
+name = "impresion"
+version = "1.2.0"
+description = "Estudio local para cartas, fotografías y documentos en la Epson L8180"
+readme = "README.md"
+authors = [
+    { name = "Nicolás Abondano" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.141.1",
+    "fpdf2>=2.8.8",
+    "pypdf>=6.18.1",
+    "pillow>=12.3.0",
+    "pydantic>=2",
+    "python-multipart>=0.0.32",
+    "requests>=2.34.2",
+    "uvicorn[standard]>=0.53.0",
+    "pypdfium2>=5",
+]
+
+[tool.uv.build-backend]
+module-name = ["impresion", "impresora", "proxies"]
+
+[project.scripts]
+impresion = "impresion.desktop:main"
+impresora = "impresora.cli:main"
+proxies = "proxies.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.13.0",
+    "mypy>=2.3.1",
+    "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.16.7",
+    "types-requests>=2.33.0.20260906",
+]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+plugins = ["pydantic.mypy"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    # interno de starlette.testclient 1.6, no de este código
+    "ignore:The anyio.abc.BlockingPortal alias is deprecated:DeprecationWarning:starlette.testclient",
+]

@@ -1,0 +1,23 @@
+<order>
+    <details>
+        <quantity>10</quantity>
+        <bracket>18</bracket>
+        <stock>(S30) Standard Smooth</stock>
+        <foil>true</foil>
+    </details>
+    <fronts>
+        <card>
+            <id>18a7465f51ba2d234fb668625ea2fd532</id>
+            <slots>4,0,7,2,8,3,5,6,1</slots>
+            <name>Island (Unsanctioned).png</name>
+            <query>island</query>
+        </card>
+        <card>
+            <id>170d4b65c84cd1e8a1620a2a282ed5184</id>
+            <slots>9</slots>
+            <name>Rite of Flame.png</name>
+            <query>rite of flame</query>
+        </card>
+    </fronts>
+    <cardback>13123e9215ecb629e062957ac0c84607e</cardback>
+</order>

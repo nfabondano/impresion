@@ -1,0 +1,1617 @@
+{
+ "id": 1000002,
+ "name": "Mazo de prueba dos",
+ "categories": [
+  {
+   "name": "Creature",
+   "includedInDeck": true,
+   "isPremier": false
+  },
+  {
+   "name": "Commander",
+   "includedInDeck": true,
+   "isPremier": true
+  },
+  {
+   "name": "Engines",
+   "includedInDeck": true,
+   "isPremier": false
+  },
+  {
+   "name": "Instant",
+   "includedInDeck": true,
+   "isPremier": false
+  },
+  {
+   "name": "Buff",
+   "includedInDeck": true,
+   "isPremier": false
+  },
+  {
+   "name": "Removal",
+   "includedInDeck": true,
+   "isPremier": false
+  },
+  {
+   "name": "Sorcery",
+   "includedInDeck": true,
+   "isPremier": false
+  },
+  {
+   "name": "Big Draw",
+   "includedInDeck": true,
+   "isPremier": false
+  },
+  {
+   "name": "Artifact",
+   "includedInDeck": true,
+   "isPremier": false
+  },
+  {
+   "name": "Enchantment",
+   "includedInDeck": true,
+   "isPremier": false
+  },
+  {
+   "name": "Planeswalker",
+   "includedInDeck": true,
+   "isPremier": false
+  },
+  {
+   "name": "Land",
+   "includedInDeck": true,
+   "isPremier": false
+  },
+  {
+   "name": "Beats",
+   "includedInDeck": true,
+   "isPremier": false
+  },
+  {
+   "name": "Ramp",
+   "includedInDeck": true,
+   "isPremier": false
+  }
+ ],
+ "cards": [
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "5503186a-46fe-4956-8ae3-5ab3343f8a93",
+    "collectorNumber": "182",
+    "edition": {
+     "editioncode": "bro"
+    },
+    "oracleCard": {
+     "name": "Gaea's Gift",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "c7b362a5-382a-4016-b4f2-aa7b683354c4",
+    "collectorNumber": "190",
+    "edition": {
+     "editioncode": "one"
+    },
+    "oracleCard": {
+     "name": "Tyvar's Stand",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "9678c71b-585b-41ba-a038-8027f818e839",
+    "collectorNumber": "173",
+    "edition": {
+     "editioncode": "a25"
+    },
+    "oracleCard": {
+     "name": "Invigorate",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "89db7256-3bd0-4c1d-9c6f-de81f7d3c1a2",
+    "collectorNumber": "157",
+    "edition": {
+     "editioncode": "tsr"
+    },
+    "oracleCard": {
+     "name": "Brute Force",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Ramp"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "ababe16b-9359-44cb-81fb-e0b3a42b46bd",
+    "collectorNumber": "300",
+    "edition": {
+     "editioncode": "cmm"
+    },
+    "oracleCard": {
+     "name": "Kodama's Reach",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Land"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "aed61bbb-83fd-452b-b940-c8eb1e1ebdac",
+    "collectorNumber": "156",
+    "edition": {
+     "editioncode": "woc"
+    },
+    "oracleCard": {
+     "name": "Command Tower",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 10,
+   "categories": [
+    "Land"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "80716ed1-8d0e-44e6-8b18-606e80d22181",
+    "collectorNumber": "281",
+    "edition": {
+     "editioncode": "mom"
+    },
+    "oracleCard": {
+     "name": "Forest",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Ramp"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "01330778-5dcf-463f-ad8e-7468530c5f80",
+    "collectorNumber": "C18-150",
+    "edition": {
+     "editioncode": "plst"
+    },
+    "oracleCard": {
+     "name": "Harrow",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Engines"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "4e1448cf-3ddc-437b-a21e-4f4086492ec6",
+    "collectorNumber": "232",
+    "edition": {
+     "editioncode": "cmr"
+    },
+    "oracleCard": {
+     "name": "Hunter's Insight",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Engines"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "6f9caaa9-7d8d-459a-8d6b-75f85877c426",
+    "collectorNumber": "57",
+    "edition": {
+     "editioncode": "ddm"
+    },
+    "oracleCard": {
+     "name": "Ohran Viper",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Removal"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "0eacd3de-b803-4322-8d88-d533761aa748",
+    "collectorNumber": "155",
+    "edition": {
+     "editioncode": "dmu"
+    },
+    "oracleCard": {
+     "name": "Bite Down",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Removal"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "ac0b24e7-14e7-45ee-b5d8-bdb8674b669c",
+    "collectorNumber": "170",
+    "edition": {
+     "editioncode": "iko"
+    },
+    "oracleCard": {
+     "name": "Ram Through",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Engines"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "a3ff628a-ef8e-45c4-84e7-a33ec28f025a",
+    "collectorNumber": "69",
+    "edition": {
+     "editioncode": "vow"
+    },
+    "oracleCard": {
+     "name": "Mischievous Catgeist // Catlike Curiosity",
+     "layout": "transform"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Removal"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "b8eef541-6851-4312-ad2b-74f45c7ede6c",
+    "collectorNumber": "182",
+    "edition": {
+     "editioncode": "mom"
+    },
+    "oracleCard": {
+     "name": "Cosmic Hunger",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "4ca76e9a-672f-49eb-86c6-00fac60d3065",
+    "collectorNumber": "104",
+    "edition": {
+     "editioncode": "wwk"
+    },
+    "oracleCard": {
+     "name": "Groundswell",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Ramp"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "7d0ae655-c64e-470d-a7ae-e06b89c77e57",
+    "collectorNumber": "153",
+    "edition": {
+     "editioncode": "dmc"
+    },
+    "oracleCard": {
+     "name": "Growth Spiral",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Ramp"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "e400c9b7-c789-49dd-9f72-b9d1df03fcca",
+    "collectorNumber": "184",
+    "edition": {
+     "editioncode": "stx"
+    },
+    "oracleCard": {
+     "name": "Eureka Moment",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Removal"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "897404de-93d8-433e-8e5f-5964d9cc2c2a",
+    "collectorNumber": "303",
+    "edition": {
+     "editioncode": "moc"
+    },
+    "oracleCard": {
+     "name": "Inscription of Abundance",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "5e17b65e-56c3-4e12-a774-780514dfd8ba",
+    "collectorNumber": "130",
+    "edition": {
+     "editioncode": "ktk"
+    },
+    "oracleCard": {
+     "name": "Become Immense",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Engines"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "5ab2ba75-e52e-46f5-8a34-3fe1e07446fd",
+    "collectorNumber": "104",
+    "edition": {
+     "editioncode": "arb"
+    },
+    "oracleCard": {
+     "name": "Vedalken Heretic",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Removal"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "b2e9d132-95f7-4ee7-9c91-be19e4ad7a5d",
+    "collectorNumber": "177",
+    "edition": {
+     "editioncode": "stx"
+    },
+    "oracleCard": {
+     "name": "Decisive Denial",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Ramp"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "b4066d41-0eb5-4dfd-93ec-2f242c3a27a4",
+    "collectorNumber": "184",
+    "edition": {
+     "editioncode": "mom"
+    },
+    "oracleCard": {
+     "name": "Deeproot Wayfinder",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Ramp"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "b25ab334-1060-457e-b212-3d7a697c545e",
+    "collectorNumber": "56",
+    "edition": {
+     "editioncode": "dmu"
+    },
+    "oracleCard": {
+     "name": "Joint Exploration",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "009c5aac-194f-4b95-8f69-cc74aa15c3a5",
+    "collectorNumber": "230",
+    "edition": {
+     "editioncode": "c20"
+    },
+    "oracleCard": {
+     "name": "Temur Charm",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Land"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "ebf683a1-d5f4-47ca-9c49-739642935107",
+    "collectorNumber": "402",
+    "edition": {
+     "editioncode": "moc"
+    },
+    "oracleCard": {
+     "name": "Frontier Bivouac",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Land"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "9a49fb7a-81f5-4d68-ac16-5a7703809db4",
+    "collectorNumber": "424",
+    "edition": {
+     "editioncode": "moc"
+    },
+    "oracleCard": {
+     "name": "Simic Growth Chamber",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Land"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "c3543b96-43de-4abc-a1be-39a5224778f7",
+    "collectorNumber": "243",
+    "edition": {
+     "editioncode": "afc"
+    },
+    "oracleCard": {
+     "name": "Gruul Turf",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Land"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "2d96b00c-8b73-4b4a-b784-4c7e779f8fd7",
+    "collectorNumber": "283",
+    "edition": {
+     "editioncode": "c20"
+    },
+    "oracleCard": {
+     "name": "Izzet Boilerworks",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Land"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "74f9c819-719a-461b-8e7e-a26c88e8099b",
+    "collectorNumber": "256",
+    "edition": {
+     "editioncode": "woe"
+    },
+    "oracleCard": {
+     "name": "Evolving Wilds",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Land"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "66639e5d-8a74-4d58-a77d-0bb9d6d62bb1",
+    "collectorNumber": "439",
+    "edition": {
+     "editioncode": "moc"
+    },
+    "oracleCard": {
+     "name": "Terramorphic Expanse",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Land"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "11a9a808-4ad1-45ab-9ef6-b6eb39414e25",
+    "collectorNumber": "433",
+    "edition": {
+     "editioncode": "moc"
+    },
+    "oracleCard": {
+     "name": "Temple of Epiphany",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Land"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "0203d093-a060-47d7-876b-e7ce8e444bc6",
+    "collectorNumber": "430",
+    "edition": {
+     "editioncode": "moc"
+    },
+    "oracleCard": {
+     "name": "Temple of Abandon",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Land"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "0c284acd-4407-42ad-9f4c-359041223609",
+    "collectorNumber": "255",
+    "edition": {
+     "editioncode": "m20"
+    },
+    "oracleCard": {
+     "name": "Temple of Mystery",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "97c27bdd-77f5-4e93-8f54-93a204fc980a",
+    "collectorNumber": "195",
+    "edition": {
+     "editioncode": "gtc"
+    },
+    "oracleCard": {
+     "name": "Simic Charm",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 6,
+   "categories": [
+    "Land"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "988bfa94-0c83-4057-a0c7-0ad885b8919c",
+    "collectorNumber": "278",
+    "edition": {
+     "editioncode": "mom"
+    },
+    "oracleCard": {
+     "name": "Island",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 6,
+   "categories": [
+    "Land"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "21041ed6-8f13-4909-a2c3-fa4894a2d1e3",
+    "collectorNumber": "280",
+    "edition": {
+     "editioncode": "mom"
+    },
+    "oracleCard": {
+     "name": "Mountain",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "bf65fcd0-5f4e-4e65-ac86-2f14d5c7d527",
+    "collectorNumber": "173",
+    "edition": {
+     "editioncode": "scd"
+    },
+    "oracleCard": {
+     "name": "Blossoming Defense",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Land"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "fc36bb2a-115d-4e24-a1e9-02b21773e945",
+    "collectorNumber": "252",
+    "edition": {
+     "editioncode": "grn"
+    },
+    "oracleCard": {
+     "name": "Izzet Guildgate",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Land"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "8fffd445-de4f-45de-95b9-6e0855926a6a",
+    "collectorNumber": "250",
+    "edition": {
+     "editioncode": "rna"
+    },
+    "oracleCard": {
+     "name": "Gruul Guildgate",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Land"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "62537433-3c49-417d-89ef-c12d5288bb6f",
+    "collectorNumber": "258",
+    "edition": {
+     "editioncode": "rna"
+    },
+    "oracleCard": {
+     "name": "Simic Guildgate",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "3db6ee53-c5e6-4344-9f35-084cd8cc9cd3",
+    "collectorNumber": "145",
+    "edition": {
+     "editioncode": "ths"
+    },
+    "oracleCard": {
+     "name": "Titan's Strength",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Engines"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "9fb4e77f-e189-4ad3-9fca-8da04289e396",
+    "collectorNumber": "167",
+    "edition": {
+     "editioncode": "eld"
+    },
+    "oracleCard": {
+     "name": "Oakhame Adversary",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Removal"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "239a9f2e-145b-4f31-8128-4d376af1079d",
+    "collectorNumber": "200",
+    "edition": {
+     "editioncode": "cmr"
+    },
+    "oracleCard": {
+     "name": "Soul's Fire",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "9d933bf1-14f0-4150-a0d2-6b845b9624cf",
+    "collectorNumber": "64",
+    "edition": {
+     "editioncode": "dmu"
+    },
+    "oracleCard": {
+     "name": "Shore Up",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "6203e3d4-8998-41d6-9f7e-b68af0f1f8b5",
+    "collectorNumber": "168",
+    "edition": {
+     "editioncode": "mm2"
+    },
+    "oracleCard": {
+     "name": "Vines of Vastwood",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "2ad012c2-e6d9-448f-b204-14a2c55ff74f",
+    "collectorNumber": "323",
+    "edition": {
+     "editioncode": "cmm"
+    },
+    "oracleCard": {
+     "name": "Snakeskin Veil",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "fd4b7ee2-de65-4288-872d-486065a4f226",
+    "collectorNumber": "211",
+    "edition": {
+     "editioncode": "neo"
+    },
+    "oracleCard": {
+     "name": "Tamiyo's Safekeeping",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Engines"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "7c784b00-dcef-4640-a305-5ff1baf2e6fd",
+    "collectorNumber": "210",
+    "edition": {
+     "editioncode": "c20"
+    },
+    "oracleCard": {
+     "name": "Djinn Illuminatus",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Engines"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "7fece0e9-92ac-4fef-9682-6d2797f7c6cb",
+    "collectorNumber": "204",
+    "edition": {
+     "editioncode": "c20"
+    },
+    "oracleCard": {
+     "name": "Cold-Eyed Selkie",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Engines"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "3dd5c860-9d27-40d9-af38-aaf40bd52423",
+    "collectorNumber": "82",
+    "edition": {
+     "editioncode": "vow"
+    },
+    "oracleCard": {
+     "name": "Stormchaser Drake",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Removal"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "99535539-aa73-41ed-86ab-21c97b92620d",
+    "collectorNumber": "192",
+    "edition": {
+     "editioncode": "znr"
+    },
+    "oracleCard": {
+     "name": "Khalni Ambush // Khalni Territory",
+     "layout": "modal_dfc"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Engines"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "cf28c75d-1fb3-44cc-b651-5b2830e22add",
+    "collectorNumber": "61",
+    "edition": {
+     "editioncode": "one"
+    },
+    "oracleCard": {
+     "name": "Mercurial Spelldancer",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Ramp"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "66a82a81-9b3e-421c-b916-15f40f359bf8",
+    "collectorNumber": "295",
+    "edition": {
+     "editioncode": "moc"
+    },
+    "oracleCard": {
+     "name": "Cultivate",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "d9142f35-75f4-44c7-b03c-79c4a2d43c88",
+    "collectorNumber": "158",
+    "edition": {
+     "editioncode": "dmu"
+    },
+    "oracleCard": {
+     "name": "Colossal Growth",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "af2d23da-70a1-49ba-91bf-c110cc4bbedc",
+    "collectorNumber": "116",
+    "edition": {
+     "editioncode": "nph"
+    },
+    "oracleCard": {
+     "name": "Mutagenic Growth",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Ramp"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "3678fa3d-d41f-4b7a-b25e-6fc5f78876c7",
+    "collectorNumber": "124",
+    "edition": {
+     "editioncode": "snc"
+    },
+    "oracleCard": {
+     "name": "Sticky Fingers",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Ramp"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "fa259096-b24f-414c-af59-301bed4b4627",
+    "collectorNumber": "201",
+    "edition": {
+     "editioncode": "znr"
+    },
+    "oracleCard": {
+     "name": "Roiling Regrowth",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Ramp"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "9bf5e4ad-a6e9-4b7c-a1ec-8246d3a3b6ca",
+    "collectorNumber": "239",
+    "edition": {
+     "editioncode": "khm"
+    },
+    "oracleCard": {
+     "name": "Goldvein Pick",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Ramp"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "2443cb94-b27e-4a96-93cb-ac7880149bcc",
+    "collectorNumber": "131",
+    "edition": {
+     "editioncode": "mom"
+    },
+    "oracleCard": {
+     "name": "Beamtown Beatstick",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Engines"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "00b60638-bea3-4c27-9819-da5ac2be1ca1",
+    "collectorNumber": "133",
+    "edition": {
+     "editioncode": "woc"
+    },
+    "oracleCard": {
+     "name": "Snake Umbra",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Engines"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "6c44738c-706f-40b2-a09d-b21cd0889049",
+    "collectorNumber": "44",
+    "edition": {
+     "editioncode": "dmu"
+    },
+    "oracleCard": {
+     "name": "Combat Research",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Engines"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "fa912283-c28e-4594-aca9-21d82d8cf006",
+    "collectorNumber": "386",
+    "edition": {
+     "editioncode": "cmm"
+    },
+    "oracleCard": {
+     "name": "Geode Golem",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Commander"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "af0db1d6-5cb1-4917-8e8f-69d5dc184404",
+    "collectorNumber": "175",
+    "edition": {
+     "editioncode": "dmc"
+    },
+    "oracleCard": {
+     "name": "Xyris, the Writhing Storm",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "0b683d3f-025c-4b8d-89d7-3513488649d5",
+    "collectorNumber": "154",
+    "edition": {
+     "editioncode": "iko"
+    },
+    "oracleCard": {
+     "name": "Fully Grown",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Removal"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "9bb6a8bb-9eec-4f9b-a5a8-604631e4b823",
+    "collectorNumber": "210",
+    "edition": {
+     "editioncode": "rna"
+    },
+    "oracleCard": {
+     "name": "Sunder Shaman",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "9bd15da6-2b86-4dba-951d-318c7d9a5dde",
+    "collectorNumber": "223",
+    "edition": {
+     "editioncode": "rna"
+    },
+    "oracleCard": {
+     "name": "Collision // Colossus",
+     "layout": "split"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Engines"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "9a4199be-e1ec-4f0e-a31f-29a7007128a5",
+    "collectorNumber": "90",
+    "edition": {
+     "editioncode": "roe"
+    },
+    "oracleCard": {
+     "name": "Surrakar Spellblade",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "6da62557-9783-4e6c-9b5f-2b77dbf96909",
+    "collectorNumber": "210",
+    "edition": {
+     "editioncode": "m21"
+    },
+    "oracleCard": {
+     "name": "Titanic Growth",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Engines"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "b3c9b4fb-cfb6-4e5a-b23a-9aad9f69710e",
+    "collectorNumber": "300",
+    "edition": {
+     "editioncode": "cmr"
+    },
+    "oracleCard": {
+     "name": "Bladegriff Prototype",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "375bc646-942e-4bf5-9c71-2c5471828e35",
+    "collectorNumber": "264",
+    "edition": {
+     "editioncode": "cmm"
+    },
+    "oracleCard": {
+     "name": "Temur Battle Rage",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Removal"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "2eefd8c1-96ce-4d7a-8aaf-29c35d634dda",
+    "collectorNumber": "229",
+    "edition": {
+     "editioncode": "rna"
+    },
+    "oracleCard": {
+     "name": "Thrash // Threat",
+     "layout": "split"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Ramp"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "19719b9b-a384-4ebe-9a5a-7f51132f3c44",
+    "collectorNumber": "157",
+    "edition": {
+     "editioncode": "mm3"
+    },
+    "oracleCard": {
+     "name": "Coiling Oracle",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Land"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "814e1393-34e1-4a31-98c5-97a3290a105b",
+    "collectorNumber": "898",
+    "edition": {
+     "editioncode": "clb"
+    },
+    "oracleCard": {
+     "name": "Kessig Wolf Run",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Removal"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "06879efa-46ca-46bc-9acd-d48ad343fe5f",
+    "collectorNumber": "232",
+    "edition": {
+     "editioncode": "c20"
+    },
+    "oracleCard": {
+     "name": "Trygon Predator",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "aeece336-e5e8-4455-a297-c3739198d011",
+    "collectorNumber": "183",
+    "edition": {
+     "editioncode": "bro"
+    },
+    "oracleCard": {
+     "name": "Giant Growth",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Engines"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "742f2d20-0f6b-488e-ae37-54a41522c191",
+    "collectorNumber": "61",
+    "edition": {
+     "editioncode": "wot"
+    },
+    "oracleCard": {
+     "name": "Season of Growth",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Engines"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "a8cbc3ba-f552-43fd-a59b-f3d8e3edd12f",
+    "collectorNumber": "125",
+    "edition": {
+     "editioncode": "dmc"
+    },
+    "oracleCard": {
+     "name": "Neheb, Dreadhorde Champion",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Removal"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "7d42ca7c-5b36-45a9-b235-4f90e66f4377",
+    "collectorNumber": "202",
+    "edition": {
+     "editioncode": "neo"
+    },
+    "oracleCard": {
+     "name": "Master's Rebuke",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Buff"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "d6bfc16a-2871-40a4-b279-636b80491a06",
+    "collectorNumber": "123",
+    "edition": {
+     "editioncode": "one"
+    },
+    "oracleCard": {
+     "name": "Blazing Crescendo",
+     "layout": "normal"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Removal"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "ff7f4fc2-6f76-44e7-a30b-7166a0d10d2a",
+    "collectorNumber": "122",
+    "edition": {
+     "editioncode": "dgm"
+    },
+    "oracleCard": {
+     "name": "Armed // Dangerous",
+     "layout": "split"
+    }
+   }
+  },
+  {
+   "quantity": 1,
+   "categories": [
+    "Removal"
+   ],
+   "deletedAt": null,
+   "modifier": "Normal",
+   "card": {
+    "uid": "83456f8f-8a1a-403c-816b-25e454ba1edf",
+    "collectorNumber": "145",
+    "edition": {
+     "editioncode": "ktk"
+    },
+    "oracleCard": {
+     "name": "Roar of Challenge",
+     "layout": "normal"
+    }
+   }
+  }
+ ]
+}

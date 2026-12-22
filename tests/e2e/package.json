@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "description": "Navegador de las pruebas de interfaz. Solo desarrollo.",
+  "scripts": { "test": "node run.cjs" },
+  "devDependencies": { "playwright": "1.65.1" }
+}

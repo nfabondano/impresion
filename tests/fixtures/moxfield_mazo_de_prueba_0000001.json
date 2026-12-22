@@ -1,0 +1,139 @@
+{
+ "id": "PRUEBA",
+ "name": "Mazo de prueba tres",
+ "publicId": "mazo_de_prueba_0000001",
+ "format": "commander",
+ "boards": {
+  "commanders": {
+   "count": 1,
+   "cards": {
+    "EQ0Op": {
+     "quantity": 1,
+     "boardType": "commanders",
+     "card": {
+      "scryfall_id": "f54ecbf1-83df-4486-bd6a-7d1f173b6863",
+      "name": "Ureni of the Unwritten",
+      "set": "tdc",
+      "cn": "9",
+      "layout": "normal"
+     }
+    }
+   }
+  },
+  "mainboard": {
+   "count": 13,
+   "cards": {
+    "kywJr": {
+     "quantity": 4,
+     "boardType": "mainboard",
+     "card": {
+      "scryfall_id": "8100bceb-ffba-487a-bb45-4fe2a156a8dc",
+      "name": "Forest",
+      "set": "tdm",
+      "cn": "285",
+      "layout": "normal"
+     }
+    },
+    "kqAb3": {
+     "quantity": 6,
+     "boardType": "mainboard",
+     "card": {
+      "scryfall_id": "bfa10a88-12e0-4b79-80bb-6f4620277e20",
+      "name": "Mountain",
+      "set": "tdm",
+      "cn": "283",
+      "layout": "normal"
+     }
+    },
+    "kpvjd": {
+     "quantity": 1,
+     "boardType": "mainboard",
+     "card": {
+      "scryfall_id": "1e1e49b6-ed0f-42f5-af22-6f4aa23ce4ef",
+      "name": "Shared Summons",
+      "set": "m20",
+      "cn": "193",
+      "layout": "normal"
+     }
+    },
+    "LGwnx": {
+     "quantity": 1,
+     "boardType": "mainboard",
+     "card": {
+      "scryfall_id": "25976cb2-3123-4935-adcc-70e3db51d381",
+      "name": "Cavern of Souls",
+      "set": "uma",
+      "cn": "237",
+      "layout": "normal"
+     }
+    },
+    "EQaDp": {
+     "quantity": 1,
+     "boardType": "mainboard",
+     "card": {
+      "scryfall_id": "0f59f13a-653d-4883-a18b-bc030c51e61e",
+      "name": "Scourge of Valkas",
+      "set": "ima",
+      "cn": "145",
+      "layout": "normal"
+     }
+    }
+   }
+  },
+  "sideboard": {
+   "count": 1,
+   "cards": {
+    "k9y0e": {
+     "quantity": 1,
+     "boardType": "sideboard",
+     "card": {
+      "scryfall_id": "bcaa3213-6fc9-43c7-9819-657e16a578f1",
+      "name": "Vengeful Ancestor",
+      "set": "tdc",
+      "cn": "242",
+      "layout": "normal"
+     }
+    }
+   }
+  },
+  "maybeboard": {
+   "count": 2,
+   "cards": {
+    "kqg0P": {
+     "quantity": 1,
+     "boardType": "maybeboard",
+     "card": {
+      "scryfall_id": "b7320233-1c83-4f61-8c08-cc8361867256",
+      "name": "Song of Creation",
+      "set": "iko",
+      "cn": "210",
+      "layout": "normal"
+     }
+    },
+    "LGg74": {
+     "quantity": 1,
+     "boardType": "maybeboard",
+     "card": {
+      "scryfall_id": "e70c645d-d170-4a91-a6bb-0175ec900e93",
+      "name": "Hellkite Charger",
+      "set": "zen",
+      "cn": "131",
+      "layout": "normal"
+     }
+    }
+   }
+  },
+  "companions": {
+   "count": 0,
+   "cards": {}
+  },
+  "signatureSpells": {
+   "count": 0,
+   "cards": {}
+  },
+  "tokens": {
+   "count": 0,
+   "cards": {}
+  }
+ }
+}

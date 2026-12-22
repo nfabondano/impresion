@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+<key>Tests</key>
+<array>
+<dict>
+<key>Name</key>
+<string>printer</string>
+<key>Successful</key>
+<true />
+<key>StatusCode</key>
+<string>successful-ok</string>
+<key>ResponseAttributes</key>
+<array>
+<dict>
+<key>attributes-charset</key>
+<string>utf-8</string>
+</dict>
+<dict>
+<key>printer-state</key>
+<integer>3</integer>
+<key>printer-state-reasons</key>
+<string>none</string>
+<key>printer-make-and-model</key>
+<string>EPSON L8180 Series</string>
+<key>marker-names</key>
+<array>
+<string>Black</string>
+<string>Photo Black</string>
+<string>Cyan</string>
+</array>
+<key>marker-levels</key>
+<array>
+<integer>80</integer>
+<integer>65</integer>
+</array>
+<key>marker-colors</key>
+<array>
+<string>#000000</string>
+<string>#000000</string>
+<string>#00FFFF</string>
+</array>
+<key>printer-impressions-completed</key>
+<integer>1234</integer>
+</dict>
+</array>
+</dict>
+</array>
+</dict>
+</plist>

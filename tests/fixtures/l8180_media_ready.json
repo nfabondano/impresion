@@ -1,0 +1,6 @@
+[
+ {"media-size":{"x-dimension":21590,"y-dimension":27940},"media-type":"stationery","media-source":"rear"},
+ {"media-size":{"x-dimension":21000,"y-dimension":29700},"media-type":"stationery","media-source":"main"},
+ {"media-size":{"x-dimension":10160,"y-dimension":15240},"media-type":"photographic","media-source":"photo"},
+ {"media-size":{"x-dimension":12000,"y-dimension":12000},"media-type":"disc","media-source":"disc"}
+]

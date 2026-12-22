@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>proxies</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='3' y='1' width='10' height='14' rx='1.5' fill='%23b4532a'/></svg>">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>proxies</h1>
+    <label class="project-picker">
+      <span class="sr-only">Proyecto</span>
+      <select id="project-select" aria-label="Proyecto"></select>
+    </label>
+    <button type="button" id="project-new">Nuevo</button>
+    <button type="button" id="project-rename">Renombrar</button>
+    <button type="button" id="project-delete" class="danger">Borrar</button>
+    <span id="busy" class="busy" role="status" aria-live="polite"></span>
+  </header>
+
+  <main class="columns">
+    <!-- 1. Agregar -->
+    <section class="col col-add" aria-labelledby="h-add">
+      <h2 id="h-add">Agregar</h2>
+      <div class="tabs" role="tablist" aria-label="Fuente">
+        <button type="button" role="tab" id="tab-text" aria-controls="panel-text" aria-selected="true">Texto</button>
+        <button type="button" role="tab" id="tab-archidekt" aria-controls="panel-archidekt" aria-selected="false" tabindex="-1">Archidekt</button>
+        <button type="button" role="tab" id="tab-moxfield" aria-controls="panel-moxfield" aria-selected="false" tabindex="-1">Moxfield</button>
+        <button type="button" role="tab" id="tab-search" aria-controls="panel-search" aria-selected="false" tabindex="-1">Buscar</button>
+        <button type="button" role="tab" id="tab-files" aria-controls="panel-files" aria-selected="false" tabindex="-1">Archivos</button>
+        <button type="button" role="tab" id="tab-mpc" aria-controls="panel-mpc" aria-selected="false" tabindex="-1">MPC</button>
+      </div>
+
+      <form id="panel-text" class="panel" role="tabpanel" aria-labelledby="tab-text">
+        <label for="text-input">Decklist (Archidekt, Moxfield, MTGO)</label>
+        <textarea id="text-input" rows="12" spellcheck="false" placeholder="1 Atraxa, Praetors' Voice (CM2) 10&#10;2 Lightning Bolt (2X2) 117&#10;1 Counterspell"></textarea>
+        <div class="row">
+          <button type="submit" class="primary" data-busy="import">Añadir</button>
+          <span class="hint">Ctrl+Enter</span>
+        </div>
+      </form>
+
+      <form id="panel-archidekt" class="panel" role="tabpanel" aria-labelledby="tab-archidekt" hidden>
+        <label for="archidekt-ref">URL o id del mazo público</label>
+        <input id="archidekt-ref" type="text" required placeholder="https://archidekt.com/decks/7031486" autocomplete="off">
+        <label class="check"><input type="checkbox" id="archidekt-maybe"> Incluir Maybeboard</label>
+        <label class="check"><input type="checkbox" id="archidekt-side"> Incluir Sideboard</label>
+        <div class="row"><button type="submit" class="primary" data-busy="import">Importar</button></div>
+      </form>
+
+      <form id="panel-moxfield" class="panel" role="tabpanel" aria-labelledby="tab-moxfield" hidden>
+        <label for="moxfield-ref">URL o publicId del mazo público</label>
+        <input id="moxfield-ref" type="text" required placeholder="https://moxfield.com/decks/r_2Fl8cgbUiud3pQ5tvnyA" autocomplete="off">
+        <label class="check"><input type="checkbox" id="moxfield-maybe"> Incluir Maybeboard</label>
+        <label class="check"><input type="checkbox" id="moxfield-side"> Incluir Sideboard</label>
+        <div class="row"><button type="submit" class="primary" data-busy="import">Importar</button></div>
+        <p class="hint">Si Moxfield responde 403 (filtro anti-bots), copia la decklist y pégala en la pestaña Texto.</p>
+      </form>
+
+      <form id="panel-search" class="panel" role="tabpanel" aria-labelledby="tab-search" hidden>
+        <label for="search-input">Nombre de carta (Scryfall)</label>
+        <input id="search-input" type="search" list="search-list" autocomplete="off" placeholder="Lightning Bolt" required>
+        <datalist id="search-list"></datalist>
+        <div class="row">
+          <button type="submit" class="primary" data-busy="import">Añadir 1</button>
+          <span class="hint">Enter añade 1 copia</span>
+        </div>
+      </form>
+
+      <form id="panel-files" class="panel" role="tabpanel" aria-labelledby="tab-files" hidden>
+        <div class="grid2">
+          <label>Tamaño de carta
+            <input id="files-card" type="text" list="card-sizes" value="mtg" required autocomplete="off">
+          </label>
+          <label>Rol
+            <select id="files-role">
+              <option value="auto">auto (front/ back/, -back)</option>
+              <option value="front">todo frentes</option>
+              <option value="back">dorsos sueltos</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label class="button" data-busy="import">Elegir archivos…<input id="files-input" type="file" multiple accept="image/png,image/jpeg,image/webp,.txt" class="sr-only"></label>
+          <label class="button" data-busy="import">Elegir carpeta…<input id="folder-input" type="file" webkitdirectory class="sr-only"></label>
+        </div>
+        <p class="hint">Carpeta tipo <code>front/</code> + <code>back/</code> con nombres iguales; <code>cards.txt</code> (<code>3 alpha.png</code>) fija cantidades; <code>back.png</code> suelto es el dorso común.</p>
+      </form>
+
+      <form id="panel-mpc" class="panel" role="tabpanel" aria-labelledby="tab-mpc" hidden>
+        <label for="mpc-xml">XML de pedido de MPC Autofill</label>
+        <textarea id="mpc-xml" rows="8" spellcheck="false" placeholder="&lt;order&gt;…&lt;/order&gt;"></textarea>
+        <div class="grid2">
+          <label>Tamaño de carta
+            <input id="mpc-card" type="text" list="card-sizes" value="mtg" required autocomplete="off">
+          </label>
+          <label class="button" data-busy="import">Abrir XML…<input id="mpc-input" type="file" accept=".xml,text/xml,application/xml" class="sr-only"></label>
+        </div>
+        <div class="row"><button type="submit" class="primary" data-busy="import">Importar</button></div>
+        <p class="hint">Las imágenes se bajan de Google Drive: las privadas o borradas salen como error y el resto se importa igual. También puedes soltar el <code>.xml</code> en la página.</p>
+      </form>
+
+      <div id="import-errors" class="import-errors" hidden>
+        <div class="row between"><strong id="import-errors-title"></strong><button type="button" id="import-errors-close" class="link">cerrar</button></div>
+        <ul id="import-errors-list"></ul>
+      </div>
+
+      <p class="hint drop-hint">Suelta en cualquier parte de la página imágenes arrastradas desde otra pestaña (Scryfall, EDHREC), archivos o carpetas. Ctrl+V fuera de un campo pega texto, una URL o una imagen.</p>
+    </section>
+
+    <!-- 2. Cartas -->
+    <section class="col col-cards" aria-labelledby="h-cards">
+      <div class="row between">
+        <h2 id="h-cards">Cartas <span id="cards-total" class="count"></span></h2>
+        <div class="row">
+          <button type="button" id="undo" title="Deshacer (Ctrl+Z)" aria-keyshortcuts="Control+Z" disabled>Deshacer</button>
+          <button type="button" id="redo" title="Rehacer (Ctrl+Shift+Z)" aria-keyshortcuts="Control+Shift+Z" disabled>Rehacer</button>
+          <button type="button" id="project-duplicate">Duplicar proyecto</button>
+          <button type="button" id="items-clear" class="danger">Vaciar</button>
+        </div>
+      </div>
+      <ul id="plan-summary" class="plan-summary"></ul>
+      <p id="plan-quote" class="plan-quote" hidden></p>
+      <ul id="cards" class="card-grid" aria-label="Cartas del proyecto; Alt+flechas para reordenar"></ul>
+      <p id="cards-empty" class="empty">Sin cartas. Pega una decklist, importa un mazo o suelta imágenes aquí.</p>
+    </section>
+
+    <!-- 3. Salida -->
+    <section class="col col-output" aria-labelledby="h-output">
+      <h2 id="h-output">Salida</h2>
+      <form id="settings" class="settings">
+        <div class="grid2">
+          <label>Página <select id="s-page" name="page"></select></label>
+          <label>Calidad
+            <select id="s-quality" name="quality">
+              <option value="premium">premium (sangrado 1,5, JPEG 95)</option>
+              <option value="normal">normal (sin sangrado, JPEG 85)</option>
+            </select>
+          </label>
+          <label>Sangrado mm <input id="s-bleed" name="bleed_mm" type="number" min="0" max="10" step="0.25" placeholder="auto"></label>
+          <label>Separación mm <input id="s-gap" name="gap_mm" type="number" min="0" max="20" step="0.5" value="0"></label>
+          <label>Margen mm <input id="s-margin" name="margin_mm" type="number" min="0" max="50" step="0.5" value="5"></label>
+          <label>Marcas de corte
+            <select id="s-cut" name="cut_lines">
+              <option value="marks">marcas</option>
+              <option value="full">líneas completas</option>
+              <option value="none">ninguna</option>
+            </select>
+          </label>
+        </div>
+
+        <fieldset class="backs">
+          <legend>Dorsos</legend>
+          <label class="check"><input type="radio" name="backs" value="none"> ninguno</label>
+          <label class="check"><input type="radio" name="backs" value="auto" checked> genérico (auto)</label>
+          <label class="check"><input type="radio" name="backs" value="image"> imagen</label>
+          <div id="backs-picker" class="picker-wrap" hidden>
+            <div id="backs-images" class="picker" role="listbox" aria-label="Dorso común"></div>
+            <label class="button small" data-busy="import">Subir dorso…<input id="backs-upload" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only"></label>
+          </div>
+          <label>Planos / oversized
+            <select id="s-over-backs">
+              <option value="none">ninguno</option>
+              <option value="auto" selected>genérico «PLANECHASE»</option>
+              <option value="image">imagen</option>
+            </select>
+          </label>
+          <div id="over-backs-picker" class="picker-wrap" hidden>
+            <div id="over-backs-images" class="picker" role="listbox" aria-label="Dorso de los planos"></div>
+            <label class="button small" data-busy="import">Subir dorso de planos…<input id="over-backs-upload" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only"></label>
+          </div>
+          <p class="hint">Los items con dorso propio lo usan siempre.</p>
+        </fieldset>
+
+        <label class="check"><input id="s-fill" type="checkbox" checked> Mezclar cartas normales en las hojas de planos (solo si ahorra hojas)</label>
+
+        <fieldset>
+          <legend>Offset del dorso (dúplex)</legend>
+          <div class="grid2">
+            <label>dx mm <input id="s-dx" type="number" step="0.1" min="-20" max="20" value="0"></label>
+            <label>dy mm <input id="s-dy" type="number" step="0.1" min="-20" max="20" value="0"></label>
+          </div>
+          <a id="calibration-link" href="/api/calibration.pdf" target="_blank" rel="noopener">Descargar hoja de calibración</a>
+        </fieldset>
+
+        <div id="plan-warnings" class="warnings" aria-live="polite"></div>
+        <button type="submit" id="generate" class="primary big" data-busy="render">Generar PDF</button>
+      </form>
+
+      <div id="preview" class="preview" data-state="empty">
+        <div class="preview-bar">
+          <div id="preview-tabs" class="tabs small" role="tablist" aria-label="Grupo" hidden></div>
+          <label class="zoom">Zoom <input id="preview-zoom" type="range" min="50" max="200" step="10" value="100"> <span id="preview-zoom-label">100 %</span></label>
+          <label class="jump">Pág. <input id="preview-jump" type="number" min="1" value="1"> <span id="preview-total"></span></label>
+          <a id="preview-open" class="button" target="_blank" rel="noopener" hidden>Abrir PDF</a>
+        </div>
+        <div id="print-bar" class="print-bar" hidden>
+          <div id="print-control" class="print-control" role="status" hidden></div>
+          <label>Papel <select id="print-profile" aria-label="Perfil de papel"></select></label>
+          <span id="print-steps" class="print-steps"></span>
+          <button type="button" id="print-offset" class="small" hidden>Usar offset del perfil</button>
+          <p id="print-note" class="hint print-note"></p>
+        </div>
+        <p id="preview-note" class="preview-note" role="status"></p>
+        <div id="preview-pages" class="preview-pages" tabindex="0" aria-label="Previsualización del PDF">
+        </div>
+        <p class="empty preview-empty">Genera el PDF para verlo aquí: es el mismo archivo que se imprime.</p>
+      </div>
+    </section>
+  </main>
+
+  <datalist id="card-sizes"></datalist>
+  <div id="drop-overlay" class="drop-overlay" aria-hidden="true"><div>Suelta para añadir al proyecto</div></div>
+  <output id="status" class="status" aria-live="polite"></output>
+
+  <dialog id="item-dialog" class="item-dialog" aria-labelledby="item-dialog-title">
+    <form method="dialog" id="item-form">
+      <h3 id="item-dialog-title">Carta</h3>
+      <div class="faces">
+        <figure><img id="item-front" alt="Frente"><figcaption>Frente</figcaption></figure>
+        <figure><img id="item-back" alt="Dorso"><figcaption id="item-back-caption">Dorso</figcaption></figure>
+      </div>
+      <div class="grid2">
+        <label>Nombre <input id="item-name" type="text" required maxlength="300"></label>
+        <label>Cantidad <input id="item-qty" type="number" min="1" max="99" required></label>
+        <label>Tamaño <input id="item-card" type="text" list="card-sizes" required autocomplete="off"></label>
+        <span id="item-source" class="hint"></span>
+      </div>
+      <fieldset>
+        <legend>Dorso propio</legend>
+        <div class="row">
+          <button type="button" id="item-back-none">Sin dorso propio</button>
+          <label class="button small" data-busy="import">Subir…<input id="item-back-upload" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only"></label>
+        </div>
+        <div id="item-back-images" class="picker" role="listbox" aria-label="Dorso propio"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Arte alternativo</legend>
+        <div class="row">
+          <button type="button" id="item-prints" data-busy="prints">Buscar impresiones</button>
+          <span id="item-prints-note" class="hint"></span>
+        </div>
+        <div id="item-prints-list" class="picker prints" role="listbox" aria-label="Impresiones en Scryfall"></div>
+      </fieldset>
+      <div class="row end">
+        <button value="cancel" formnovalidate>Cancelar</button>
+        <button value="save" class="primary" id="item-save">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ask-dialog" class="ask-dialog">
+    <form method="dialog">
+      <p id="ask-message"></p>
+      <input id="ask-input" type="text" maxlength="200">
+      <div class="row end">
+        <button value="cancel" formnovalidate>Cancelar</button>
+        <button value="ok" class="primary" id="ask-ok">Aceptar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

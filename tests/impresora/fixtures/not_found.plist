@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+<key>ipptoolVersion</key>
+<string>CUPS v2.4.16</string>
+<key>Tests</key>
+<array>
+<dict>
+<key>Name</key>
+<string>attrs</string>
+<key>Successful</key>
+<false />
+<key>StatusCode</key>
+<string>client-error-not-found</string>
+<key>ResponseAttributes</key>
+<array>
+<dict>
+<key>attributes-charset</key>
+<string>utf-8</string>
+<key>status-message</key>
+<string>The printer or class does not exist.</string>
+</dict>
+</array>
+The printer or class does not exist.
+<key>Errors</key>
+<array>
+<string>EXPECTED: STATUS successful-ok (got client-error-not-found)</string>
+</array>
+</dict>
+</array>
+</dict>
+</plist>
