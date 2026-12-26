@@ -6,7 +6,7 @@
 |---|---|
 | domain | Perfiles del servidor, transformación física, revisión y caché por hoja |
 | images | Máscaras de esquina, filete Word, detalle, proporciones, sangrado y Lanczos |
-| layout | Casillas, guías, PDF por hoja, dúplex de documentos, fotos y regla |
+| layout | `compose` dibuja cartas y tableros escritos, `split` parte un tablero en hojas. Casillas, guías, PDF por hoja, dúplex de documentos, fotos y regla |
 | storage | Metadatos SQLite, PDF por SHA-256, originales por contenido y proyectos JSON atómicos |
 | importers | `gather` recibe cualquier fuente y elige lector: `decks` (formatos), `links` (sitios), `word`, `grid`. `resolve` identifica cada carta con reglas fijas y `improve` propone imágenes más nítidas |
 | system | Diferencias entre Linux, Windows y Mac: carpetas, bloqueo, navegador y avisos |

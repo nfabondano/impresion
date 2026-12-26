@@ -26,6 +26,8 @@ export const formats = {
   mtg: "Magic · 63 × 88 mm",
   oversized: "Planechase · 88,9 × 127 mm",
   poker: "Póquer",
+  "65x100": "Juegos de mesa · 65 × 100 mm",
+  "103x128": "Ayuda grande · 103 × 128 mm",
   tarot: "Tarot",
   euro: "Euro",
   bridge: "Bridge",

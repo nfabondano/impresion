@@ -43,13 +43,13 @@ export const group = (name, action = "") => `<div class="between section-title">
 export async function home() {
   const { dash } = s;
   const tile = (name, label, copy) =>
-    `<button type="button" class="tile" data-action="nav:${name}"><span class="art">${icon(name)}</span><span><b>${label}</b><small>${copy}</small></span></button>`;
+    `<button type="button" class="tile" data-action="${name === "Juegos" ? "newgame" : "nav:" + name}"><span class="art">${icon(name)}</span><span><b>${label}</b><small>${copy}</small></span></button>`;
   $("main").innerHTML = `${title("¿Qué quieres imprimir?")}
     ${dash.active ? `<button type="button" class="banner" data-action="run:${dash.active.id}">${icon("Impresora")}<span class="grow"><b>${esc(dash.active.title)}</b> · ${esc(dash.active.state)}</span><span>Ver avance</span>${icon("next")}</button>` : ""}
     <section class="box bringbox"><div class="grow stack"><div><h2>Trae un mazo</h2><p>Pega el enlace o la lista. O suelta aquí un Word, un CSV, imágenes o cualquier archivo de mazo.</p></div>
       <textarea id="deck" rows="2" aria-label="Enlace o lista del mazo" placeholder="https://archidekt.com/decks/…  ·  1 Sol Ring (cmm) 410"></textarea>
       <div class="between"><small>Archidekt, Moxfield, MTGTop8, EDHREC, CubeCobra, AetherHub, Deckstats…</small><div class="actions">${btn("homefiles", "Elegir archivos", "folder")}${btn("homebring", "Traer mazo", "arrow", "primary")}</div></div></div></section>
-    <div class="tiles">${tile("Cartas", "Cartas", "Magic, Planechase y otros juegos")}${tile("Documentos", "Documentos", dash.today ? plural(dash.today, "PDF de hoy", "PDF de hoy") + " en Descargas" : "PDF a color o en gris, una o dos caras")}${tile("Fotos", "Fotos", "Papel brillante, tamaño a elegir")}</div>
+    <div class="tiles">${tile("Cartas", "Cartas", "Magic, Planechase y tus mazos")}${tile("Juegos", "Juegos de mesa", "Escribe cartas o parte un tablero")}${tile("Documentos", "Documentos", dash.today ? plural(dash.today, "PDF de hoy", "PDF de hoy") + " en Descargas" : "PDF a color o en gris, una o dos caras")}${tile("Fotos", "Fotos", "Papel brillante, tamaño a elegir")}</div>
     ${dash.idle >= 7 ? `<div class="warning between"><span>Han pasado ${dash.idle} días sin imprimir. Una hoja de mantenimiento evita que se seque la tinta.</span>${btn("maintenance", "Preparar hoja", "", "small")}</div>` : ""}
     <div class="homesplit"><section>${group("Tus proyectos", btn("nav:Cartas", "Ver todos", "", "link"))}${projects(dash.projects.slice(0, 4))}
       ${dash.runs.length ? group("Últimas impresiones", btn("nav:Historial", "Ver todas", "", "link")) + history(dash.runs.slice(0, 3)) : ""}</section>

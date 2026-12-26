@@ -18,8 +18,8 @@ export function dialogAdd() {
     `<label>Pega un enlace o una lista<textarea id="list" rows="6" autofocus placeholder="https://moxfield.com/decks/…&#10;1 Lightning Bolt (2x2) 117&#10;4 Island"></textarea></label>
     ${segmented("bringpaper", "Van a", { glossy: PAPERS.glossy.name, plain: PAPERS.plain.name }, s.tab === "plain" ? "plain" : "glossy")}
     <div class="between"><small>Después las repartes una por una.</small>${btn("import", "Traer cartas", "arrow", "primary")}</div>
-    <div class="choices">${btn("files", "Elegir archivos", "Fotos")}${btn("folder", "Una carpeta", "folder")}${btn("addsearch", "Buscar por nombre", "search")}</div>
-    <details><summary>Qué puedo traer</summary><p><b>Enlaces:</b> Archidekt, Moxfield, MTGGoldfish, MTGTop8, EDHREC, CubeCobra, AetherHub, Deckstats, o una imagen.</p><p><b>Archivos:</b> Word, PDF, imágenes, texto, CSV de Archidekt, Moxfield, ManaBox, Deckbox y otros, Arena, MTGO <code>.dek</code>, Cockatrice <code>.cod</code>, EDHREC y MPC Autofill.</p></details>`,
+    <div class="choices">${btn("files", "Elegir archivos", "Fotos")}${btn("folder", "Una carpeta", "folder")}${btn("addsearch", "Buscar por nombre", "search")}${btn("write", "Escribir una carta", "edit")}${btn("cutboard", "Partir un tablero", "grid")}</div>
+    <details><summary>Qué puedo traer</summary><p><b>Enlaces:</b> Archidekt, Moxfield, MTGGoldfish, MTGTop8, EDHREC, CubeCobra, AetherHub, Deckstats, o una imagen.</p><p><b>Archivos:</b> Word, PDF, imágenes, texto, CSV de Archidekt, Moxfield, ManaBox, Deckbox y otros, Arena, MTGO <code>.dek</code>, Cockatrice <code>.cod</code>, EDHREC, MPC Autofill y mazos escritos en <code>.toml</code>.</p></details>`,
   );
 }
 /** Avance de la descarga mientras responde el servidor. */

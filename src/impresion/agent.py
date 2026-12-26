@@ -178,6 +178,40 @@ def load(studio: Studio, args: argparse.Namespace) -> Any:
     return out
 
 
+def write(studio: Studio, args: argparse.Namespace) -> Any:
+    """Carta, ayuda o tablero a partir de un texto. Con --carta rehace una que ya existe."""
+    source = sys.stdin.read() if str(args.file) == "-" else args.file.read_text("utf-8")
+    design: dict[str, Any] = dict(kind="tablero" if args.size == "hoja" else "carta", text=source)
+    body: dict[str, Any] = dict(card=args.size or "mtg", paper=PAPERS[args.paper], qty=args.qty or 1)
+    if args.card:
+        _, item = one(studio, args)
+        if item["source"].get("type") != "design":
+            raise AgentError("Esa carta no se escribió aquí: no tiene texto que cambiar.")
+        design = item["source"]["design"] | {"text": source} | ({"kind": design["kind"]} if args.size else {})
+        body = dict(card=args.size or item["card"], item=item["id"], qty=args.qty or item["qty"])
+        body["back"] = item["source"]["back"]
+    for key in ("title", "subtitle", "mark", "theme", "foot"):
+        if getattr(args, key) is not None:
+            design[key] = getattr(args, key)
+    if args.back:
+        body["back"] = dict(kind="dorso", title=args.back, theme=design.get("theme", "neutro"))
+    before = {i["id"] for i in studio.json(f"projects/{args.project}")["items"]}
+    project = studio.json(f"projects/{args.project}/designs", "POST", json=body | {"design": design})
+    return next(i for i in summary(project)["items"] if i["id"] == body.get("item") or i["id"] not in before)
+
+
+def divide(studio: Studio, args: argparse.Namespace) -> Any:
+    """Tablero o póster en varias hojas con solape."""
+    form = dict(sheets=args.sheets, overlap=args.overlap, credit=args.credit, name=args.name, paper=PAPERS[args.paper])
+    files = {"file": (args.file.name, args.file.read_bytes())}
+    result = studio.json(f"projects/{args.project}/split", "POST", files=files, data=form)
+    added = set(result["added"])
+    return dict(
+        added=[i for i in summary(result["project"])["items"] if i["id"] in added],
+        **{k: result[k] for k in ("sheets", "scale", "piece")},
+    )
+
+
 def lines(studio: Studio, args: argparse.Namespace) -> Any:
     paper = f"&paper={PAPERS[args.paper]}" if args.paper else ""
     result = studio.json(f"projects/{args.project}/list?kind={args.format}{paper}")
@@ -370,6 +404,27 @@ def parser() -> argparse.ArgumentParser:
     source.add_argument("--papel", dest="paper", choices=PAPERS, default="brillante")
     source.add_argument("--columnas", dest="columns", help="Orden de las columnas de una tabla sin encabezado")
     source.add_argument("--fuera", dest="outside", action="store_true", help="Traer solo lo marcado fuera del mazo")
+    pen = add("escribir", write, "Escribir una carta, ayuda o tablero desde un texto")
+    pen.add_argument("project")
+    pen.add_argument("file", type=Path, help="Texto con # Título, - punto, [ ] casilla, | 1 | 2 |; - para la entrada")
+    pen.add_argument("--carta", dest="card", help="Rehacer esta carta escrita, por nombre exacto o id")
+    pen.add_argument("--titulo", dest="title")
+    pen.add_argument("--subtitulo", dest="subtitle")
+    pen.add_argument("--marca", dest="mark", help="Hasta 4 letras dentro del hexágono")
+    pen.add_argument("--fondo", dest="theme", choices=("neutro", "azul", "rojo", "verde", "claro"))
+    pen.add_argument("--pie", dest="foot")
+    pen.add_argument("--dorso", dest="back", help="Título del dorso")
+    pen.add_argument("--tamano", dest="size", help="mtg, 65x100, 103x128 o «hoja» para un tablero")
+    pen.add_argument("--cantidad", dest="qty", type=int)
+    pen.add_argument("--papel", dest="paper", choices=PAPERS, default="brillante")
+    knife = add("partir", divide, "Partir un tablero grande (PDF o imagen) en hojas para pegar")
+    knife.add_argument("project")
+    knife.add_argument("file", type=Path)
+    knife.add_argument("--hojas", dest="sheets", type=int, default=2, help="0 para tamaño real")
+    knife.add_argument("--solape", dest="overlap", type=float, default=10, help="mm que comparten dos hojas")
+    knife.add_argument("--credito", dest="credit", default="", help="Autoría que se escribe bajo cada hoja")
+    knife.add_argument("--nombre", dest="name", default="")
+    knife.add_argument("--papel", dest="paper", choices=PAPERS, default="brillante")
     text = add("lista", lines, "Escribir la lista para otra aplicación")
     text.add_argument("project")
     text.add_argument("--formato", dest="format", choices=("texto", "csv", "arena", "dek"), default="texto")

@@ -4,6 +4,7 @@ const icons = {
   Cartas: "M8 3h12v17H8z M5 6 2 7l3 15 10-1 M12 8l2-2 2 2-2 2z",
   Documentos: "M5 3h9l5 5v13H5z M14 3v6h5M9 13h6m-6 4h5",
   Fotos: "M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4 M17 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0",
+  Juegos: "M4 4h16v16H4zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01",
   Historial: "M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2",
   Impresora: "M6 8V3h12v5M6 18H2V8h20v10h-4 M6 14h12v7H6zM17 11h1",
   Ajustes:

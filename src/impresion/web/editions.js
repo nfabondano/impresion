@@ -3,6 +3,7 @@ import { $, api, btn, dialog, empty, esc, icon, iconBtn, loading, notice, patch,
 import { describe } from "./setup.js";
 import { s } from "./state.js";
 import { LEVELS, PAPERS, UNNAMED, count } from "./deck.js";
+import { own, written } from "./design.js";
 import { commit, persist, pick, selected } from "./board.js";
 
 const LANGS = { en: "Inglés", es: "Español", any: "Todos los idiomas", ja: "Japonés", fr: "Francés", de: "Alemán", it: "Italiano", pt: "Portugués", ko: "Coreano", ru: "Ruso", zhs: "Chino simplificado", zht: "Chino tradicional" };
@@ -75,7 +76,8 @@ function detail(item) {
   const step = (d, label, symbol) => iconBtn("step:" + d, label, symbol).replace("<button", all[at + d] ? "<button" : "<button disabled");
   return `<div class="stack"><div class="between"><div class="flex">${step(-1, "Carta anterior", "prev")}<small>${at + 1} de ${all.length}</small>${step(1, "Carta siguiente", "next")}</div>${stepper("amount", item.qty, "Cantidad")}</div>
     <div class="portrait ${item.fit}"><img alt="${esc(item.name)}" src="/api/images/${item.front.sha256}">${item.back ? `<img alt="Dorso" src="${thumb(item.back.sha256)}">` : ""}</div>
-    <label>Nombre<input name="cardname" type="text" list="cardnames" autocomplete="off" value="${item.name === UNNAMED ? "" : esc(item.name)}" placeholder="Escribe el nombre para ver sus ediciones"></label><datalist id="cardnames"></datalist>
+    ${written(item) ? btn("rewrite:" + item.id, "Editar texto y dorso", "edit", "primary wide") : ""}
+    <label>Nombre<input name="cardname" type="text" ${own(item) ? "" : 'list="cardnames"'} autocomplete="off" value="${item.name === UNNAMED ? "" : esc(item.name)}" placeholder="Escribe el nombre para ver sus ediciones"></label><datalist id="cardnames"></datalist>
     ${q ? `<details class="quality ${q.level}" data-key="calidad" ${q.level === "baja" ? "open" : ""}><summary><i class="mark ${q.level}">${LEVELS[q.level]}</i> ${q.dpi} ppp${q.cut ? ` · recorta ${String(q.cut).replace(".", ",")} %` : ""}</summary>
       <p>${advice(q, item)}</p></details>` : ""}
     <details data-key="ajustes"><summary>Encaje, tamaño y dorso</summary><div class="stack">
@@ -87,6 +89,7 @@ function advice(q, item) {
   const size = `La imagen mide ${q.px.join(" × ")} px.`;
   if (q.bleeding) return `${size} Por su proporción parece traer sangrado de imprenta. ${btn("trim", "Quitar sangrado", "", "small")}`;
   if (q.level === "nitida") return `${size} Se imprime con todo el detalle.`;
+  if (own(item)) return `${size} El archivo original tiene poca resolución para este tamaño.`;
   if (item.name === UNNAMED) return `${size} Escribe el nombre arriba y elige una edición para sustituirla por una nítida.`;
   return `${size} A este tamaño ${q.level === "baja" ? "se verá borrosa" : "pierde algo de detalle"}. Elige abajo una edición en alta resolución.`;
 }
@@ -96,7 +99,7 @@ function advice(q, item) {
 async function editions(item, force) {
   const box = $("#editions");
   if (!box || selected()[0]?.id !== item.id) return;
-  if (item.name === UNNAMED) return void (box.innerHTML = "");
+  if (item.name === UNNAMED || own(item)) return void (box.innerHTML = "");
   const key = item.name + "|" + lang;
   if (!$("[name=lang]", box) || force) {
     box.innerHTML = `<div class="between"><h2>Ediciones</h2><small id="howmany"></small></div><div class="pair">${select("lang", "Idioma", LANGS, lang)}${select("style", "Marco", STYLES, style)}</div><input type="search" name="words" placeholder="Edición, año o número" aria-label="Buscar edición" value="${esc(words)}"><div class="arts small"></div>`;

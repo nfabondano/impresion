@@ -3,10 +3,12 @@
 from collections.abc import Callable
 from typing import Any
 
+from impresion.domain.design import is_toml
 from impresion.importers.decks import COLUMNS, Deck, read
 from impresion.importers.links import is_link, read_link
 from impresion.importers.resolve import build
 from impresion.importers.word import is_word, read_word
+from impresion.importers.written import read_deck
 from proxies.importers.base import ImportContext, InvalidInputError, UpstreamError
 from proxies.importers.files import FilesInput, UploadedFile, import_files
 from proxies.importers.image_url import UrlInput, import_url
@@ -34,6 +36,7 @@ def gather(
     columns: list[str] | None = None,
     outside: bool = False,
     progress: Callable[[int, int], None] = lambda done, total: None,
+    sheet: str = "198x285",
 ) -> dict[str, Any]:
     out: dict[str, Any] = dict(items=[], notes=[], problems=[], outside=[], grids=[], table=None, title="", kind="")
     images: list[UploadedFile] = []
@@ -66,6 +69,11 @@ def gather(
                         raise InvalidInputError(
                             "No reconozco un mazo ni una imagen en ese enlace. Exporta la lista y pégala aquí."
                         ) from exc
+        elif is_toml(value):
+            if not outside:
+                title, items = read_deck(ctx.store, value, sheet, paper, progress)
+                out["items"] += items
+                out["title"] = out["title"] or title
         elif "<order>" in value[:400]:
             draft(import_mpcfill(MpcfillInput(xml=value, card=card), ctx))
         else:
@@ -93,7 +101,7 @@ def gather(
                 raise InvalidInputError("Guárdalo como .docx o exporta la lista como CSV.")
             else:
                 written(decode(data))
-        except (InvalidInputError, UpstreamError) as exc:
+        except (InvalidInputError, UpstreamError, ValueError) as exc:
             if len(files or []) == 1 and not out["items"]:
                 raise
             out["problems"].append(dict(name=short, message=str(exc)))

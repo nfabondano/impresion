@@ -37,7 +37,7 @@ async function session(browser, url, name, steps) {
 }
 
 // Cada grupo usa su propio servidor: solo puede haber una tirada activa por sesión.
-const groups = { mesa: {}, papel: {}, tiradas: {}, tablero: {}, fuentes: {}, conexion: {} };
+const groups = { mesa: {}, papel: {}, tiradas: {}, tablero: {}, fuentes: {}, conexion: {}, juegos: require("./juegos.cjs") };
 groups.mesa["Inicio: bandejas, proyectos y navegación"] = async ({ p, click }) => {
     await p.waitForSelector("#homeprinter .tray");
     assert.equal(await p.locator("nav button").count(), 7);

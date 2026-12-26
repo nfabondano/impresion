@@ -9,6 +9,7 @@ import * as editor from "./editor.js";
 import * as board from "./board.js";
 import * as editions from "./editions.js";
 import { bring, homeBring } from "./bring.js";
+import * as design from "./design.js";
 import * as paper from "./paper.js";
 import * as runs from "./runs.js";
 import * as printer from "./printer.js";
@@ -49,6 +50,7 @@ const actions = {
   ...editor.actions,
   ...board.actions,
   ...editions.actions,
+  ...design.actions,
   ...paper.actions,
   ...printer.actions,
   ...runs.actions,
@@ -132,7 +134,7 @@ async function work(fn, key) {
     }
   }
 }
-const quick = new Set(["pickall", "pickshown", "clearfilter", "assign", "drop", "unpick", "part", "step", "amount", "fit", "fitall", "trim", "reeditions", "pending", "answer", "dismiss", "noticeclose", "copies", "filecopies", "upload"]);
+const quick = new Set(["pickall", "pickshown", "clearfilter", "assign", "drop", "unpick", "part", "step", "amount", "fit", "fitall", "trim", "reeditions", "pending", "answer", "dismiss", "noticeclose", "copies", "filecopies", "upload", "write", "sample", "piece", "turnsample", "newgame", "cutboard"]);
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-action]");
   if (!el || el.disabled) return;

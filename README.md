@@ -1,6 +1,6 @@
 # Impresión
 
-Estudio de escritorio para imprimir cartas, fotos y documentos en una **Epson EcoTank L8180**, desde Windows, Mac o Linux. Trae un mazo de donde lo tengas, reparte cada carta entre papel brillante, papel normal o «ya la tengo», y revisa la hoja exacta antes de imprimir.
+Estudio de escritorio para imprimir cartas, fotos y documentos en una **Epson EcoTank L8180**, desde Windows, Mac o Linux. Trae un mazo de donde lo tengas, reparte cada carta entre papel brillante, papel normal o «ya la tengo», y revisa la hoja exacta antes de imprimir. También escribe cartas, ayudas y tableros para tus juegos de mesa.
 
 ![Tablero para repartir las cartas entre papel brillante, papel normal y ya la tengo](docs/img/tablero.png)
 
@@ -16,6 +16,8 @@ Descarga la última versión desde [**Releases**](https://github.com/nfabondano/
 | Mac con chip Apple | `Impresion-Mac-Apple.dmg` | Arrastra Impresión a Aplicaciones y ábrela. Si macOS la bloquea, ve a **Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente**. |
 | Mac con Intel | `Impresion-Mac-Intel.dmg` | Igual que el anterior. |
 | Linux | `Impresion-Linux.tar.gz` | Descomprime y ejecuta `./impresion/impresion --desktop` para añadirla al menú. |
+
+En Linux, con `git` y [uv](https://docs.astral.sh/uv/), `packaging/linux-lanzador.sh --instalar` añade la aplicación al menú y la mantiene al día: al abrirla instala la última versión publicada.
 
 Los avisos aparecen porque el programa no tiene una firma comercial de pago. El código y la compilación son públicos.
 

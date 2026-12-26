@@ -107,7 +107,7 @@ export async function flush() {
   await save(next);
   return true;
 }
-async function mutation(route, body) {
+export async function mutation(route, body) {
   const before = s.project.items.length;
   const output = await api(path() + route, body);
   stash();
@@ -235,7 +235,7 @@ export async function gridDialog(file) {
   dialog(
     "Recortar cartas de la página",
     `<p>Ajusta la cuadrícula hasta que cada recuadro cubra una carta.</p><div class="pair"><div id="gridpic"><img src="data:image/png;base64,${g.preview}" alt="Primera página"></div><div class="stack">${input("cols", "Columnas", g.cols)}${input("rows", "Filas", g.rows)}${input("margin_x", "Margen lateral (px)", 0)}${input("margin_y", "Margen vertical (px)", 0)}${input("spacing", "Separación (px)", 0)}</div></div>
-    <div class="actions end">${btn("extract", "Importar recortes", "", "primary")}</div>`,
+    <div class="between">${btn("cutgrid", "Es un tablero: partirlo en hojas", "grid")}${btn("extract", "Importar recortes", "", "primary")}</div>`,
   );
   const drawGrid = () => {
     const picture = $("#gridpic");

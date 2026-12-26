@@ -503,7 +503,7 @@ body:not(.wide) main > * {
 /* Inicio */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
 .tile {
@@ -558,6 +558,14 @@ body:not(.wide) main > * {
 .dark .tile:nth-child(3) .art {
   background: #292f4d;
   color: #b4c0ff;
+}
+.tile:nth-child(4) .art {
+  background: #dfeee2;
+  color: #2c6b3f;
+}
+.dark .tile:nth-child(4) .art {
+  background: #20382a;
+  color: #9ad8ab;
 }
 .drophint {
   display: flex;
@@ -1369,16 +1377,59 @@ dialog .flex:has(> label) {
   border: 1px solid var(--line);
   border-radius: 12px;
 }
-#gridpic {
+#gridpic,
+.cutpic {
   position: relative;
 }
-#gridpic img {
+#gridpic img,
+.cutpic img {
   display: block;
   width: 100%;
 }
-#gridpic div {
+#gridpic div,
+.cutpic div {
   position: absolute;
   border: 2px solid #ff8a1f;
+}
+dialog:has(.writer) {
+  width: 1040px;
+}
+.writer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  gap: 24px;
+  align-items: start;
+}
+.writer textarea {
+  font-family: ui-monospace, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.pieces {
+  margin: 6px 0;
+}
+.sample {
+  position: sticky;
+  top: 0;
+}
+#look {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+}
+#look > img {
+  max-width: 100%;
+  max-height: 60dvh;
+  border-radius: 8px;
+  box-shadow: var(--lift);
+}
+.cutpic b {
+  display: inline-block;
+  min-width: 24px;
+  padding: 2px 6px;
+  text-align: center;
+  color: #1b1206;
+  background: #ff8a1f;
 }
 #notice {
   position: fixed;
@@ -1483,6 +1534,9 @@ dialog .flex:has(> label) {
 
 /* Ventanas medianas */
 @media (max-width: 1150px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   body {
     --rail: 100px;
   }
@@ -1585,6 +1639,13 @@ dialog .flex:has(> label) {
   }
   .wideonly {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .writer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sample {
+    position: static;
+    order: -1;
   }
   .cardedit {
     flex-direction: column;

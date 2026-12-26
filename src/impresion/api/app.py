@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pypdf.errors import PdfReadError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from impresion.api.games import full, games
 from impresion.domain.profiles import SETUPS, Correction, Favorite, Profile, Setup, Use
 from impresion.domain.studio import calibration, plan_paper, prepare_project, setup
 from impresion.images.quality import quality
@@ -23,6 +24,7 @@ from impresion.importers.decks import COLUMNS, FORMATS, write
 from impresion.importers.gather import gather
 from impresion.importers.grid import extract
 from impresion.importers.improve import edition, proposals
+from impresion.importers.written import OWN, append
 from impresion.layout.paper import documents, photos, recent, ruler
 from impresion.maintenance.check import idle
 from impresion.pricing.costs import Rates, quote
@@ -41,7 +43,7 @@ from proxies.web import routes_items, routes_projects, routes_render, routes_scr
 from proxies.web.app import _install_error_handlers
 from proxies.web.deps import AppState, error_body
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 WEB = Path(__file__).parents[1] / "web"
 PDFJS = Path(routes_render.__file__).parent / "static" / "vendor" / "pdfjs"
 
@@ -241,13 +243,14 @@ def create_app(root: Path, *, simulated: bool = True, downloads: Path | None = N
                 keys,
                 outside,
                 advance,
+                full(db, paper),
             )
         finally:
             progress.pop(pid, None)
         added = result.pop("items")
         if len(project.items) + len(added) > 2000:
             raise ValueError("Un proyecto admite hasta 2000 cartas distintas. Divídelo.")
-        project = state.mutate(pid, lambda p: p.items.extend(added)) if added else project
+        project = state.mutate(pid, lambda p: append(p, added)) if added else project
         return dict(project=project, added=[i.id for i in added], cards=sum(i.qty for i in added), **result)
 
     @app.get("/api/projects/{pid}/import/progress")
@@ -289,7 +292,7 @@ def create_app(root: Path, *, simulated: bool = True, downloads: Path | None = N
     @app.post("/api/projects/{pid}/better")
     def better(pid: str, ids: Annotated[list[str], Body()], mode: Literal["same", "best"] = Body("same")):
         """Proponer imágenes más nítidas. No cambia nada."""
-        items = [i for i in state.load(pid).items if i.id in set(ids)]
+        items = [i for i in state.load(pid).items if i.id in set(ids) and i.source.get("type") not in OWN]
         return dict(proposals=proposals(state.scryfall, items, mode))
 
     @app.post("/api/projects/{pid}/art")
@@ -468,6 +471,7 @@ def create_app(root: Path, *, simulated: bool = True, downloads: Path | None = N
 
     for routes in (routes_projects, routes_items, routes_scryfall, routes_render):
         app.include_router(routes.router, prefix="/api")
+    app.include_router(games(db, state), prefix="/api")
     app.mount("/pdfjs", StaticFiles(directory=PDFJS))
     app.mount("/", StaticFiles(directory=WEB, html=True))
     return app

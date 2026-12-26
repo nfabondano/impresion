@@ -1,8 +1,8 @@
 .PHONY: setup install run sim check test visual types jscheck lint format e2e
 # Módulos con tipos estrictos. El resto se incorpora al tocarlo (ver docs/roadmap.md).
 TYPED = src/proxies src/impresora $(addprefix src/impresion/,printer storage pricing maintenance \
-	agent.py desktop.py session.py system.py domain/profiles.py images/quality.py \
-	$(addprefix importers/,catalog.py decks.py gather.py improve.py links.py resolve.py word.py))
+	agent.py api/games.py desktop.py session.py system.py domain/profiles.py domain/design.py images/quality.py images/raster.py layout/compose.py layout/split.py \
+	$(addprefix importers/,catalog.py decks.py gather.py improve.py links.py resolve.py word.py written.py))
 PY = .venv/bin/python
 
 setup:
