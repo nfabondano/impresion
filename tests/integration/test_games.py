@@ -1,6 +1,8 @@
 """Cartas escritas y tableros partidos: del texto a la hoja, por la API y por el comando para agentes."""
 
 import json
+import sys
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -8,7 +10,9 @@ from fastapi.testclient import TestClient
 from impresion import agent
 from impresion.api.app import create_app
 from impresion.domain.profiles import MAGIC
-from tests.unit.test_design import board, deck
+
+sys.path.insert(0, str(Path(__file__).parents[1] / "unit"))
+from test_design import board, deck  # noqa: E402
 
 
 @pytest.fixture
